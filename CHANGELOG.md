@@ -4,7 +4,7 @@ All notable changes to this Library. Versions follow [semver](https://semver.org
 the Library stays on 0.x until companion has run about ten real sessions with no
 workaround and its evals pass.
 
-## [0.3.0] — 2026-11-29, packaged, not tagged
+## [0.3.0] — 2026-11-29, tagged
 
 **retrospective joins the Library, and the Library stops being vault-only.** One skill now
 reviews agent sessions in three runtimes — Claude, Qwen and Kimi — from one shared core plus

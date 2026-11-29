@@ -10,10 +10,10 @@ plugin marketplace.
 | [`improve`](skills/improve/SKILL.md) | A structural review of one note. It reads the note and the notes that link to it, replies with a diagnosis ending in numbered proposed moves, changes no file until you approve moves by number, then applies only those, keeps your prose verbatim, and logs what it did. |
 | [`retrospective`](skills/retrospective/SKILL.md) | A retro over your agent sessions. It reads the transcripts one agent runtime already saved — Claude, Qwen or Kimi — reports 4–6 cross-session Insights with citations to the projects and sessions behind them, then proposes at most 7 exact writes (Rule, Skill edit, GitHub Issue, and Memory on Claude) that it applies only after you reply with numbers. Needs no vault and no Overlay. [Capabilities, destinations, supported versions and limits](docs/retrospective.md). |
 
-Status: **0.1.1 and 0.2.0 are released** (tag `v0.2.0` is pushed). **0.3.0 is packaged
-now** — `retrospective` joins the plugin, and its Stable and Candidate copies ship
-byte-identical — with no `v0.3.0` tag yet, so pinning 0.3.0 at a tag will not work until
-it is cut. This stays 0.x until about ten real-vault sessions need no workaround, so the
+Status: **0.1.1, 0.2.0 and 0.3.0 are released** — tag `v0.3.0` is pushed, so 0.3.0 can be
+pinned at the tag. `retrospective` joins the plugin with its Stable and Candidate copies
+byte-identical, and the tag's annotation names what was measured on those bytes and what was
+not. This stays 0.x until about ten real-vault sessions need no workaround, so the
 Overlay contract may still change.
 See [CHANGELOG](CHANGELOG.md).
 
@@ -32,7 +32,7 @@ To pin a version, add the marketplace at a release tag instead, so the skills
 don't change under you until you move the tag:
 
 ```
-/plugin marketplace add https://github.com/dikology/skills.git#v0.1.1
+/plugin marketplace add https://github.com/dikology/skills.git#v0.3.0
 /plugin install dikology@dikology-skills
 ```
 

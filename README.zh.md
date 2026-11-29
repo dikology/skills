@@ -11,9 +11,9 @@
 | [`improve`](skills/improve/SKILL.md) | 一篇笔记的结构审阅。它读完这篇笔记和所有链接到它的笔记，回给你一份以编号"待改项"收尾的诊断；在你按编号批准之前，它一个文件都不改。批准后只改你点名的那几条，你的原文一字不动，并把做过的事记进日志。 |
 | [`retrospective`](skills/retrospective/SKILL.md) | 针对智能体会话的复盘。它读取某个智能体运行时已经保存的会话记录——Claude、Qwen 或 Kimi——给出 4–6 条带出处的跨会话 Insight（引用到具体项目和会话），再给出最多 7 条写死的改动候选（Rule、改 Skill、建 Issue，以及仅 Claude 支持的 Memory），只有你按编号回复后才落地。不需要笔记库，也不需要 Overlay。能力、写入目标、支持版本与限制见 [docs/retrospective.md](docs/retrospective.md)（英文）。 |
 
-状态：**0.1.1 和 0.2.0 已发布**（标签 `v0.2.0` 已推送）。**0.3.0 已完成打包**——
-retrospective 进入插件，它的 Stable 副本和 Candidate 副本以逐字节相同的方式一起发布——
-但还没有 `v0.3.0` 标签，所以按标签固定 0.3.0 暂时还不可用。在大约十次真实笔记库的会话
+状态：**0.1.1、0.2.0 和 0.3.0 已发布**——标签 `v0.3.0` 已推送，可以按标签固定 0.3.0。
+retrospective 进入插件，它的 Stable 副本和 Candidate 副本逐字节相同，
+标签说明里写清了这些字节上测过什么、没测过什么。在大约十次真实笔记库的会话
 都不再需要变通之前，版本号保持 0.x，所以 Overlay 的约定还可能变。
 变更见 [CHANGELOG](CHANGELOG.md)。
 
@@ -29,7 +29,7 @@ retrospective 进入插件，它的 Stable 副本和 Candidate 副本以逐字�
 想固定版本，就按发布标签添加市场。在你改标签之前，技能不会自己变：
 
 ```
-/plugin marketplace add https://github.com/dikology/skills.git#v0.1.1
+/plugin marketplace add https://github.com/dikology/skills.git#v0.3.0
 /plugin install dikology@dikology-skills
 ```
 

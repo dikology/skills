@@ -1,16 +1,20 @@
 # skills
 
-Agent skills for people who think in an Obsidian vault. MIT licensed, versioned,
-and installable as a Claude Code plugin marketplace.
+Agent skills for people who think in an Obsidian vault — and, since 0.3.0, for reviewing
+the agent sessions themselves. MIT licensed, versioned, and installable as a Claude Code
+plugin marketplace.
 
 | Skill | What it does |
 |---|---|
 | [`companion`](skills/companion/SKILL.md) | A challenger-style thinking partner. It reads your notes before it speaks, takes a position, quotes your own past writing where it contradicts you, and ends every session with a next-move menu. |
 | [`improve`](skills/improve/SKILL.md) | A structural review of one note. It reads the note and the notes that link to it, replies with a diagnosis ending in numbered proposed moves, changes no file until you approve moves by number, then applies only those, keeps your prose verbatim, and logs what it did. |
+| [`retrospective`](skills/retrospective/SKILL.md) | A retro over your agent sessions. It reads the transcripts one agent runtime already saved — Claude, Qwen or Kimi — reports 4–6 cross-session Insights with citations to the projects and sessions behind them, then proposes at most 7 exact writes (Rule, Skill edit, GitHub Issue, and Memory on Claude) that it applies only after you reply with numbers. Needs no vault and no Overlay. [Capabilities, destinations, supported versions and limits](docs/retrospective.md). |
 
-Status: **0.1.1 is released; 0.2.0 is in preparation** and not tagged yet, so pinning a
-0.2.0 tag will not work until it ships. This stays 0.x until about ten real-vault
-sessions need no workaround, so the Overlay contract may still change.
+Status: **0.1.1 and 0.2.0 are released** (tag `v0.2.0` is pushed). **0.3.0 is packaged
+now** — `retrospective` joins the plugin, and its Stable and Candidate copies ship
+byte-identical — with no `v0.3.0` tag yet, so pinning 0.3.0 at a tag will not work until
+it is cut. This stays 0.x until about ten real-vault sessions need no workaround, so the
+Overlay contract may still change.
 See [CHANGELOG](CHANGELOG.md).
 
 [中文版 README](README.zh.md)
@@ -34,11 +38,18 @@ don't change under you until you move the tag:
 
 Open your vault and run `/companion`, or say "challenge me on <topic>". To review
 one note, run `/improve [[note]]`, or say "improve this" about the note you're in.
+Run `/retrospective` anywhere — it reviews agent sessions, not notes — or
+`/retrospective note <text>` to file one line for a later review.
 
 **Cursor, Codex or any agent that reads Agent Skills.** Each skill folder under `skills/`
-is a plain skill. Copy `skills/companion/` and `skills/improve/` into your agent's
-skills directory — for qwen that is `.qwen/skills/<name>/`, not `.claude/skills/`,
-which qwen does not read.
+is a plain skill. Copy `skills/companion/`, `skills/improve/` and `skills/retrospective/`
+into your agent's skills directory — for qwen that is `.qwen/skills/<name>/`, not
+`.claude/skills/`, which qwen does not read; for Kimi it is `.kimi-code/skills/<name>/`.
+
+**retrospective needs Python 3.9+** as well: every session, note, destination and state
+operation goes through `python3 skills/retrospective/scripts/retrospective.py`, its one
+entrypoint. Standard library only — no package to install, no installer, no telemetry. It
+reads the transcripts your agent already saved, on the machine they were saved on.
 
 ## The pattern: generic skill + Overlay
 
@@ -121,22 +132,60 @@ for a rewrite, the diagnosis turn changes no file, and an unapproved move is dec
 Anything after the fields is your own instruction. The skill follows it but never
 depends on it, so the same skill works in a vault that has none.
 
-Every skill in this Library follows the same rule, so you can borrow the pattern for
+Every vault skill in this Library follows the same rule, so you can borrow the pattern for
 your own skills: keep the skill generic, declare what it needs from the vault with a
 fallback for each item, and let each vault say the rest.
+
+## Retrospective: the skill that is not about your vault
+
+`retrospective` reads agent transcripts, not notes, so there is no vault for an Overlay to
+configure and the pattern above does not apply to it ([ADR-0003](docs/adr/0003-agent-adapters-not-agent-forks.md)).
+What replaces it is an **Agent adapter**: one shared core owns the workflow, the inbox, the
+ledger and the suppression rules, and one adapter per runtime owns transcript discovery,
+current-session identity, capability claims and write destinations. The skill never calls an
+adapter directly — it goes through one entrypoint, and the adapter's `capabilities` answer
+is the only machine-readable list of what is supported. A capability an adapter does not
+declare is disclosed as unsupported, never quietly replaced with Claude-shaped behavior.
+
+The short version of what that means for you:
+
+| | Claude | Qwen | Kimi |
+|---|---|---|---|
+| Memory Retro candidate | written, existing format | **unsupported** | **unsupported** |
+| Rule → this project | `AGENTS.md`, else `CLAUDE.md` | `QWEN.md` | `.kimi-code/AGENTS.md` |
+| Rule → deliberately cross-tool | the same file: `scope` is ignored | `AGENTS.md` | `AGENTS.md` |
+| Rule → personal / global | never | your explicit request only | your explicit request only |
+| Skill edit, Issue, shared inbox, declines | yes | yes | yes |
+
+Measured on **macOS**, against **Qwen Code 0.28.3** and **Kimi Code 2.7.2**, plus the preserved
+Claude integration; no other version, no Linux or Windows, and no cross-agent aggregation of
+Claude + Qwen + Kimi sessions into one review is claimed. The two version claims are not equally
+heavy: Qwen's shapes were confirmed by a real headless session of the shipping copy, while
+Kimi's rest on fixtures over version-matched 2.7.2 storage and event shapes plus the behavior
+matrix — no live Kimi session of these bytes was spent, and [the changelog](CHANGELOG.md) says
+so rather than rounding it up. One run reads one adapter's history,
+Claude's current-session identity is the newest transcript (so parallel Claude sessions can be
+mistaken for each other), skill attribution is partial in all three runtimes, and an empty
+transcript store is a data-availability warning rather than proof you did nothing.
+[docs/retrospective.md](docs/retrospective.md) is the full capability and destination matrix,
+with every limit spelled out.
 
 ## Repo map
 
 - `skills/` holds the stable skills, the ones the plugin ships. It is the plugin root:
   an install copies this folder and nothing else. Its `.claude-plugin/` holds the
   plugin manifest.
-- `labs/companion/` and `labs/improve/` are the Candidates: the working copies, one per
-  skill, scored against the stable copy before either may replace it.
+- `labs/companion/`, `labs/improve/` and `labs/retrospective/` are the Candidates: the
+  working copies, one per skill, scored against the stable copy before either may replace it.
+  Tests and fixtures live in `labs/evals/`, never inside a shipped runtime package.
 - `labs/evals/` is the eval harness: synthetic Fixture vaults, scripted sessions,
   graders. It runs any skill by name (`run_evals.py improve`), taking that skill's
-  cases from `labs/evals/cases/<skill>.json`.
+  cases from `labs/evals/cases/<skill>.json`. `retro_gate.py` scores the retrospective
+  behavior matrix one column per Agent adapter.
 - `.claude-plugin/` at the repo root holds the marketplace manifest.
-- `GLOSSARY.md` is the glossary: Overlay, Corpus, Consuming vault, Fixture vault, Stable/Candidate.
+- `GLOSSARY.md` is the glossary: Overlay, Agent adapter, Corpus, Consuming vault, Fixture
+  vault, Stable/Candidate, Retrospective, Retro note, Retro candidate.
+- `docs/retrospective.md` is retrospective's capability, destination and support matrix.
 - `docs/adr/` holds the decisions and the reasons behind them.
 
 ## License

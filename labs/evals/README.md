@@ -304,6 +304,15 @@ columns, so an unspent live check is never read as a pass. `--live` is the only 
 model sessions; the rest costs the offline suite about a minute. The record names the Candidate
 tree it scored by hash, and lands in the gitignored `results/` unless you pass `--no-save`.
 
+**Promotion for this skill is the Gate, not `--promote`.** `run_evals.py retrospective`
+refuses before any turn: there is no `cases/retrospective.json`, because retrospective is
+measured by the matrix above rather than by scripted vault sessions. So the cycle is: edit
+`labs/retrospective/`, run `retro_gate.py` on those bytes and read all three columns, then copy
+the Candidate over `skills/retrospective/` by hand — the same maintainer-directed copy v0.2.0
+used for companion, with the Gate's table in the commit message. `run_evals.py --promote` stays
+companion's and improve's, and the hash in the Gate record is what ties a column to the bytes it
+scored: edit the Candidate after the run and the record no longer describes it.
+
 ## Fixture vaults
 
 Small, hand-written and synthetic. Each one is built to provoke one behaviour.

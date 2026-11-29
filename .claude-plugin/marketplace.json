@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "dikology-skills",
-  "description": "Personal agent skills for thinking in an Obsidian vault.",
+  "description": "Personal agent skills for thinking in an Obsidian vault and reviewing agent sessions.",
   "owner": {
     "name": "dikology",
     "url": "https://github.com/dikology"
@@ -9,9 +9,9 @@
   "plugins": [
     {
       "name": "dikology",
-      "description": "Companion and Improve: a challenger-style thinking partner and a structural review of one note, over your Obsidian vault.",
+      "description": "Companion and Improve: a challenger-style thinking partner and a structural review of one note, over your Obsidian vault. Retrospective: a review of your agent sessions across projects, with evidence-cited Insights and exact write Retro candidates you approve by number — cross-project, no vault required, and one shared core behind a Claude, Qwen and Kimi Agent adapter.",
       "source": "./skills",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "productivity"
     }
   ]

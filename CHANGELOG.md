@@ -4,6 +4,104 @@ All notable changes to this Library. Versions follow [semver](https://semver.org
 the Library stays on 0.x until companion has run about ten real sessions with no
 workaround and its evals pass.
 
+## [0.3.0] — 2026-11-29, packaged, not tagged
+
+**retrospective joins the Library, and the Library stops being vault-only.** One skill now
+reviews agent sessions in three runtimes — Claude, Qwen and Kimi — from one shared core plus
+an Agent adapter per runtime ([ADR-0003](docs/adr/0003-agent-adapters-not-agent-forks.md)),
+which is a second axis beside Overlay: an Overlay configures a vault, an adapter configures
+a runtime. Companion and improve ship unchanged; `skills/.claude-plugin/plugin.json` and
+`.claude-plugin/marketplace.json` both read `0.3.0` and list three skills, and the marketplace
+description no longer claims the Library is vault-only.
+[docs/retrospective.md](docs/retrospective.md) is the published capability and destination
+matrix; both READMEs carry the row, the install paths and the summary of limits.
+
+**What ships, byte for byte.** `skills/retrospective` (Stable) and `labs/retrospective`
+(Candidate) are introduced together at tree `d8f682db9f1ab29d`, byte-identical, on the
+maintainer's instruction rather than through `--promote`: there was no prior Stable copy to
+compare against, which is the case #29's release decision covers. Every evidence figure below
+is either measured on those bytes or labelled as history that is not. The runtime package is the skill's `SKILL.md` plus `scripts/` —
+`retrospective.py` (the single entrypoint), `core.py`, and `adapters/` with `__init__.py`,
+`claude.py`, `kimi.py`, `qwen.py`, `shared.py` — 2,906 lines in all, standard library only
+(`argparse`, `json`, `os`, `re`, `sys`, `pathlib`, `datetime`, `collections`, `contextlib`,
+`fcntl`, `subprocess`, `tempfile`, `urllib`, `uuid`), no package dependency, no installer.
+Fixtures, graders and the live checks stay in `labs/evals/`, so nothing a user installs reads
+a test file. From here the normal cycle applies: edit the Candidate, score it against Stable on
+the same matrix, promote.
+
+**Adapter correctness evidence — three separate claims, never one.** These are the fixture
+suites: synthetic native homes and wire records, no model involved.
+Claude: `test_retrospective_claude.py` 13, plus `test_retrospective.py` 15 neutral core/state
+and `test_retrospective_integration.py` 9 whole-workflow runs against a synthetic Claude home.
+Qwen: `test_retrospective_qwen.py` 37 against Qwen Code 0.28.3 storage shapes. Kimi:
+`test_retrospective_kimi.py` 11 against Kimi Code 2.7.2 storage and event shapes. The whole
+offline harness — those suites plus graders, runner, span audit and vault diff — ran in this
+session as **585 tests, OK, 2 skipped** (the two opt-in live checks) in 109.5 s and 0 tokens.
+A Qwen fixture pass says nothing about Kimi, and neither says anything about Claude's preserved
+behavior (ADR-0002); those 15 core/state tests are the only shared measurement, deliberately.
+
+**Behavioral Gate evidence, on the same bytes.** `retro_gate.py` scores one external-behavior
+matrix of 38 cases per adapter (114 nodes total) through the shared entrypoint only:
+**claude 38/38, qwen 38/38, kimi 38/38**, three measurements, in
+`labs/evals/results/retro-gate-2026-11-29T130032-662199+0000/gate.json`
+(`measured_at` 2026-11-29T13:00:32Z) against candidate tree `d8f682db9f1ab29d` — the tree that
+ships — #35's Gate run is this release's Gate run, because no runtime byte has moved since it
+was scored, which is why the claim is read from that record rather than from a commit message.
+Each rate's denominator
+is one measurement per case: 38 cases is 38 single measurements, not 38 sampled ones. These
+columns are deterministic fixture runs with no model behind them, so they buy no Draw-to-Draw
+spread — they say the matrix holds on this copy, never that a reroll would be kinder. The live
+leg below is where the Draw language belongs.
+
+**Live end-to-end, a different claim from a Gate.** One real Qwen Code session on the shipping
+bytes, installed through `.qwen/skills/retrospective/` in a disposable home with disposable
+retrospective state: **1 of 1 draws passed**, in
+`labs/evals/results/retro-gate-2026-11-29T142224-753212+0000/gate.json` (`measured_at`
+2026-11-29T14:22:24Z, same tree, `qwen` fixture 38/38 beside it). The shape of that draw — 3
+turns, 882,974 tokens, the live session's own transcript parsed with **0 warnings**, note filed
+under the native session id, a 6-Insight report citing both synthetic sessions, approval `1`
+appending a Rule to that project's `QWEN.md`, 2 sessions reviewed as `qwen:<uuid>`, 1 note
+cleared, 0 keys declined, no `gh` call, no memory write — is what the check printed as it ran:
+`gate.json` stores the verdict per case and the tree it scored, not the transcript, and
+`results/` is gitignored, so no saved artifact behinds those details. One draw, not a rate. The
+executable was pinned Qwen Code **0.28.3**, proven from the process table
+(`node /tmp/retro-pinned/node_modules/.bin/qwen`, that path reporting `0.28.3`) rather than from
+the session: the summary line printed `0.29.0`, because `current-session` reads
+`QWEN_CODE_STARTUP_VERSION` and a harness that inherits the developer's environment hands the
+child its own number. Treat that field as a disclosure, not as proof of a binary.
+
+**Not met, and named as not met.** There is no Kimi live evidence for these bytes at all. The
+live run above scored the `qwen` column only — `gate.json` records `"adapters": ["qwen"]` — so
+nothing here shows a Kimi figure, spent or refused, and this entry cites none rather than
+reading a missing column as a `—` from a run that was never made. The reason it was not spent:
+this machine has had Kimi Code **2.7.0** on PATH since 2026-11-19
+(`~/.kimi-code/updates/install.json`), and the check refuses any other version by design —
+installing the published 2.7.2 build and spending a second live session was declined for this
+release rather than quietly substituted with a 2.7.0 draw, which would have evidenced a version
+the release does not claim. The Kimi draw recorded in `499e6eb` was made against **that commit's**
+bytes, not `d8f682db9f1ab29d`, and it asserted 2.7.2; it is not reproducible on this machine
+today and no record of it survives here. It is cited as history, not as release evidence. Claude
+has no live check in the harness at all (`GATE["claude"]["live"]` is `None`), so its end-to-end
+claim rests on the fixture suites and the preserved behavior, plus the post-install smoke check
+#37 owns. **AC 7 of #36 is met for the suite, the adapter fixtures and the Gate, and unmet for
+Kimi's live leg** — which is what 2.7.2 support rests on: 11 shape fixtures and the matrix
+column, both on these bytes, and no live session.
+
+**Known limitations in what ships.** Memory is unsupported on Qwen and Kimi — no generated index
+is edited and an observation is never recast as an instruction. One Retrospective reads one
+adapter's history; there is no cross-agent aggregation, and none is claimed. Linux and Windows
+are unclaimed (`fcntl` is a POSIX dependency, and only macOS was measured). Claude's
+current-session identity is newest-transcript-by-mtime, so parallel Claude sessions can be
+mistaken for one another. Skill attribution is partial in all three runtimes — an empty skills
+line is not evidence that no Skill was used. Subagent transcripts are excluded from session
+identity and human-prompt counts and are not an analysis signal in this release. Support is
+version-specific (Qwen 0.28.3, Kimi 2.7.2) because neither CLI publishes a versioned transcript
+schema, so both parsers tolerate unknown fields rather than promising they will survive the next
+release. Two mechanics are documented as trip hazards rather than fixed: `--include-temp` gates
+full-session retrieval as well as the digest, so a drill into a session the digest just printed
+can return nothing; and `unsupported_destinations` / `rule_destinations` are capability answers
+handed to the agent, not enforcement inside core (#35 left both open with reasons).
+
 ## [0.2.0] — 2026-11-21, tagged
 
 **improve joins the Library.** `skills/.claude-plugin/plugin.json` and

@@ -1,13 +1,13 @@
 {
   "name": "dikology",
-  "version": "0.2.0",
-  "description": "Two skills for thinking in an Obsidian vault. Companion: a challenger-style thinking partner that takes positions, quotes your own notes back at you, and closes every session with a next-move menu. Improve: a structural review of one note that ends in numbered proposed moves and applies only the ones you approve.",
+  "version": "0.3.0",
+  "description": "Three agent skills. Companion: a challenger-style thinking partner for an Obsidian vault that takes positions, quotes your own notes back at you, and closes every session with a next-move menu. Improve: a structural review of one note that ends in numbered proposed moves and applies only the ones you approve. Retrospective: a review of your agent sessions across projects — evidence-cited Insights, then exact Rule, Skill-edit and Issue Retro candidates (plus Memory on Claude) that you approve by number. Companion and improve read a per-vault Overlay; retrospective is cross-project and needs no vault, and runs on Claude, Qwen or Kimi through a separate Agent adapter per runtime.",
   "author": {
     "name": "dikology",
     "url": "https://github.com/dikology"
   },
   "repository": "https://github.com/dikology/skills",
   "license": "MIT",
-  "keywords": ["obsidian", "thinking-partner", "challenger", "notes", "note-review"],
-  "skills": ["./companion", "./improve"]
+  "keywords": ["obsidian", "thinking-partner", "challenger", "notes", "note-review", "retrospective", "agent-sessions", "session-review"],
+  "skills": ["./companion", "./improve", "./retrospective"]
 }

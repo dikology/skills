@@ -1,7 +1,7 @@
 # skills
 
-给用 Obsidian 笔记库思考的人写的智能体技能（Agent Skills）。MIT 许可，有版本号，
-可以作为 Claude Code 插件市场安装。
+给用 Obsidian 笔记库思考的人写的智能体技能（Agent Skills）；从 0.3.0 起，也包含审阅
+智能体会话的技能。MIT 许可，有版本号，可以作为 Claude Code 插件市场安装。
 
 [English README](README.md)
 
@@ -9,10 +9,13 @@
 |---|---|
 | [`companion`](skills/companion/SKILL.md) | 一个会反驳你的思考伙伴。开口之前先读你的笔记，表明立场；你现在说的话和过去写的矛盾时，它会把你自己的原话引出来；每次对话都以一份"下一步"菜单收尾。 |
 | [`improve`](skills/improve/SKILL.md) | 一篇笔记的结构审阅。它读完这篇笔记和所有链接到它的笔记，回给你一份以编号"待改项"收尾的诊断；在你按编号批准之前，它一个文件都不改。批准后只改你点名的那几条，你的原文一字不动，并把做过的事记进日志。 |
+| [`retrospective`](skills/retrospective/SKILL.md) | 针对智能体会话的复盘。它读取某个智能体运行时已经保存的会话记录——Claude、Qwen 或 Kimi——给出 4–6 条带出处的跨会话 Insight（引用到具体项目和会话），再给出最多 7 条写死的改动候选（Rule、改 Skill、建 Issue，以及仅 Claude 支持的 Memory），只有你按编号回复后才落地。不需要笔记库，也不需要 Overlay。能力、写入目标、支持版本与限制见 [docs/retrospective.md](docs/retrospective.md)（英文）。 |
 
-状态：**0.1.1 已发布；0.2.0 正在准备，还没打标签**，所以按 0.2.0 标签固定安装暂时还不
-可用。在大约十次真实笔记库的会话都不再需要变通之前，版本号保持 0.x，
-所以 Overlay 的约定还可能变。变更见 [CHANGELOG](CHANGELOG.md)。
+状态：**0.1.1 和 0.2.0 已发布**（标签 `v0.2.0` 已推送）。**0.3.0 已完成打包**——
+retrospective 进入插件，它的 Stable 副本和 Candidate 副本以逐字节相同的方式一起发布——
+但还没有 `v0.3.0` 标签，所以按标签固定 0.3.0 暂时还不可用。在大约十次真实笔记库的会话
+都不再需要变通之前，版本号保持 0.x，所以 Overlay 的约定还可能变。
+变更见 [CHANGELOG](CHANGELOG.md)。
 
 ## 安装
 
@@ -32,11 +35,18 @@
 
 打开你的笔记库，运行 `/companion`，或者直接说
 "challenge me on <话题>"。想审阅一篇笔记，运行 `/improve [[笔记名]]`，或者
-就在你正在看的那篇里说"improve this"。
+就在你正在看的那篇里说"improve this"。想复盘会话，在任意目录运行 `/retrospective`
+（它读的是智能体会话，不是笔记），或用 `/retrospective note <一句话>` 记下一条，
+留给之后的多会话复盘。
 
 **Cursor、Codex 或任何能读 Agent Skills 的智能体。** `skills/` 下的每个技能文件夹都是
-一个普通的技能。把 `skills/companion/` 和 `skills/improve/` 复制到你的智能体的技能
-目录即可——qwen 认的是 `.qwen/skills/<技能名>/`，它不读 `.claude/skills/`。
+一个普通的技能。把 `skills/companion/`、`skills/improve/` 和 `skills/retrospective/`
+复制到你的智能体的技能目录即可——qwen 认的是 `.qwen/skills/<技能名>/`，它不读
+`.claude/skills/`；Kimi 认的是 `.kimi-code/skills/<技能名>/`。
+
+**retrospective 还需要 Python 3.9+**：所有会话、便签、写入目标和状态操作都走
+`python3 skills/retrospective/scripts/retrospective.py` 这一个入口。只用标准库——
+不装包、不需要安装器、没有任何遥测。它读取的只是你的智能体在本机上已经存下的会话记录。
 
 ## 做法：通用技能 + Overlay
 
@@ -117,19 +127,52 @@ Overlay。两个技能都一样：有几条硬规则写在技能里，不靠 Ove
 字段后面写的都是你自己的指令。技能会照做，但从不依赖它们，所以同一个技能在没有这些
 指令的笔记库里也能用。
 
-这个库里的每个技能都守同一条规则，你也可以拿这个做法去写自己的技能：技能保持通用，
+这个库里的每个笔记库技能都守同一条规则，你也可以拿这个做法去写自己的技能：技能保持通用，
 写明它需要笔记库提供什么、每一项的兜底是什么，其余的让每个笔记库自己说。
+
+## retrospective：不围着笔记库转的那个技能
+
+retrospective 读的是智能体会话记录，不是笔记，所以没有笔记库可以放 Overlay，上面那套做法
+对它不适用（[ADR-0003](docs/adr/0003-agent-adapters-not-agent-forks.md)，英文）。替代它的是
+**Agent adapter**（智能体适配器）：一份共享内核负责流程、收件箱、台账和抑制规则，每个运行时
+各有一个适配器负责会话发现与解析、当前会话身份、能力声明和写入目标。技能从不直接调用适配器，
+一律走同一个入口；适配器 `capabilities` 的回答是唯一可机读的能力清单。某个能力没被声明，
+就明说不支持，绝不悄悄换成 Claude 的做法。
+
+对你来说，差别主要在这里：
+
+| | Claude | Qwen | Kimi |
+|---|---|---|---|
+| Memory 改动候选 | 写入，沿用已有的项目 memory 格式 | **不支持** | **不支持** |
+| Rule → 本项目 | `AGENTS.md`，没有则 `CLAUDE.md` | `QWEN.md` | `.kimi-code/AGENTS.md` |
+| Rule → 有意跨工具 | 同一个文件，忽略 `scope` | `AGENTS.md` | `AGENTS.md` |
+| Rule → 个人 / 全局 | 从不 | 只有你明确指定 | 只有你明确指定 |
+| 改 Skill、建 Issue、共享收件箱、拒绝记录 | 支持 | 支持 | 支持 |
+
+只在 **macOS** 上针对 **Qwen Code 0.28.3** 与 **Kimi Code 2.7.2** 测量过，加上迁移中原样
+保留的 Claude 集成；不声称支持其他版本，不声称支持 Linux 和 Windows，也不声称能把
+Claude + Qwen + Kimi 的会话合成一次跨智能体复盘——一次复盘只读一个适配器的历史。
+两条版本声明的分量并不相同：Qwen 的会话记录格式由一次真实无头会话在发布副本上确认过，
+Kimi 的依据是针对 2.7.2 存储与事件格式的 fixture 加行为矩阵——发布副本没有跑过 Kimi 真实会话，
+这一点在 [CHANGELOG](CHANGELOG.md) 里如实记着。
+另外几条限制：Claude 的当前会话身份取"最近修改的会话记录"，并行的 Claude 会话可能被认错；
+三个运行时的 Skill 归因都不完整；会话存储为空是"数据不可用"的警告，不等于你什么都没做。
+完整的能力与写入目标矩阵见 [docs/retrospective.md](docs/retrospective.md)（英文）。
 
 ## 目录
 
 - `skills/`：稳定版技能，插件发布的就是这些。它就是插件根目录：安装时只复制这个文件夹，
   其余都不带。插件清单在它里面的 `.claude-plugin/`。
-- `labs/companion/` 和 `labs/improve/`：Candidate，每个技能一份工作副本。必须先和
-  自己的稳定版对比打分，才能替换它。
+- `labs/companion/`、`labs/improve/` 和 `labs/retrospective/`：Candidate，每个技能一份
+  工作副本。必须先和自己的稳定版对比打分，才能替换它。测试和 fixture 都在 `labs/evals/`，
+  不进运行时包。
 - `labs/evals/`：评测工具：合成的 Fixture 笔记库、写好剧本的会话、评分器。按名字跑
   任何技能（`run_evals.py improve`），用例取自 `labs/evals/cases/<技能名>.json`。
+  `retro_gate.py` 按适配器分列给 retrospective 的行为矩阵打分。
 - 仓库根目录的 `.claude-plugin/`：插件市场的清单文件。
-- `GLOSSARY.md`：术语表（英文）：Overlay、Corpus、Consuming vault、Fixture vault、Stable/Candidate。
+- `GLOSSARY.md`：术语表（英文）：Overlay、Agent adapter、Corpus、Consuming vault、
+  Fixture vault、Stable/Candidate、Retrospective、Retro note、Retro candidate。
+- `docs/retrospective.md`：retrospective 的能力矩阵、写入目标与支持范围（英文）。
 - `docs/adr/`：设计决定和背后的理由（英文）。
 
 ## 许可

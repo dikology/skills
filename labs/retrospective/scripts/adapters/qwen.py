@@ -438,7 +438,7 @@ def parse_session(path):
         session["signals"]["slash_commands"] = slash_commands
     session["signals"]["skill_attribution"] = {
         "complete": False,
-        "recorded_as": ["slash_command", "skill_tool_call"],
+        "detail": "recorded slash commands and Skill tool calls",
     }
     return session, warnings
 

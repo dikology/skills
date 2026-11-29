@@ -260,7 +260,7 @@ def parse_session(descriptor):
         "signals": {
             "skill_attribution": {
                 "complete": False,
-                "recorded_as": ["skill.activated", "activation_origin"],
+                "detail": "native skill.activated events and activation origins",
             },
         },
         "reviewed": False,

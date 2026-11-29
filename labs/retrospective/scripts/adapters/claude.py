@@ -35,7 +35,12 @@ CAPABILITIES = {
         "declined",
         "clear",
     ],
-    "signals": ["current_session_identity", "insights_facets", "claude_reflect_queue"],
+    "signals": [
+        "current_session_identity",
+        "skill_attribution",
+        "insights_facets",
+        "claude_reflect_queue",
+    ],
     "destinations": ["retro_inbox", "memory", "rule", "skill_edit", "issue"],
     "unsupported_destinations": [],
     "rule_destinations": {
@@ -44,6 +49,11 @@ CAPABILITIES = {
     "disclosures": [
         "Current-session identity is the newest transcript by modification time, so a "
         "parallel Claude session can be mistaken for this one.",
+        "Skill attribution is partial: it comes from the transcript's attribution records, "
+        "Skill tool calls and recorded slash commands, so a Skill loaded another way leaves "
+        "no trace and an empty skills line proves nothing.",
+        "Transcripts exist only where recording is enabled and inside Claude's retention "
+        "window; an empty project store is a data limitation, not an empty history.",
         "The insights facets and claude-reflect queue are read-only; the queue is never "
         "cleared.",
         "Claude ignores a retro_candidate's Rule `scope`: a Rule is always the originating "
@@ -227,6 +237,10 @@ def parse_session(path):
                     session["tools"][block.get("name", "?")] += 1
                     if block.get("name") == "Skill":
                         add_skill(session, (block.get("input") or {}).get("skill"))
+    session["signals"]["skill_attribution"] = {
+        "complete": False,
+        "detail": "recorded slash commands and Skill tool calls",
+    }
     return session, warnings
 
 
@@ -245,11 +259,14 @@ def load_facets(session_id):
 
 def discover(start, end, project=None, session_ids=None, min_user_messages=3, include_temp=False):
     root = claude_home() / "projects"
-    if not root.exists():
-        return [], []
+    paths = sorted(root.glob("*/*.jsonl")) if root.exists() else []
+    if not paths:
+        return [], [
+            f"{root}: no Claude transcripts found; recording may be disabled or the retention "
+            "window may have passed, so this is a data limitation rather than an empty history"
+        ]
     sessions = []
     warnings = []
-    paths = sorted(root.glob("*/*.jsonl"))
     if session_ids:
         for session_id in session_ids:
             if not session_id:

@@ -79,6 +79,19 @@ def incomplete_attribution(session):
     return isinstance(attribution, dict) and attribution.get("complete") is False
 
 
+def attribution_detail(session):
+    """The user-facing sentence naming what one adapter records a Skill use as.
+
+    Each Agent adapter writes its own `detail`, so the disclosure never speaks another
+    runtime's mechanism (ADR-0003)."""
+    attribution = session["signals"].get("skill_attribution")
+    if isinstance(attribution, dict):
+        detail = attribution.get("detail")
+        if isinstance(detail, str) and detail.strip():
+            return detail.strip()
+    return "the Skill invocations this runtime records"
+
+
 def render_digest(
     sessions,
     start,
@@ -132,12 +145,12 @@ def render_digest(
         if session["skills"]:
             line = f"- skills: {', '.join(session['skills'])}"
             if incomplete_attribution(session):
-                line += " (partial: recorded slash commands and Skill tool calls only)"
+                line += f" (partial: {attribution_detail(session)} only)"
             lines.append(line)
         elif incomplete_attribution(session):
             lines.append(
-                "- skills: none recorded; attribution is partial, so this is not proof "
-                "that no Skill was used"
+                f"- skills: none recorded; attribution is partial ({attribution_detail(session)} "
+                "only), so this is not proof that no Skill was used"
             )
         commands = session["signals"].get("slash_commands")
         if commands:

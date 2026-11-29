@@ -121,7 +121,11 @@ not a clean review.
 Claude `/insights` facets and claude-reflect queue entries appear only when present.
 Both stores are read-only. Never clear the reflect queue; if covered items remain,
 mention `/claude-reflect:skip-reflect` in the final summary. Missing signal stores
-produce no empty signal sections.
+produce no empty signal sections. An empty Claude project store is a data-availability
+warning, not an empty history: recording may be off, or the retention window may have
+passed. Claude attributes a Skill only where its transcript recorded one — an attribution
+record, a Skill tool call, or a recorded slash command — so an empty skills line is not
+evidence that none was used.
 
 Qwen discovery reads its native transcript store — `projects/<slug>/chats/` under
 `$QWEN_RUNTIME_DIR`, else `$QWEN_HOME`, else `~/.qwen` — preferring the project folder the

@@ -280,6 +280,30 @@ behind generic `.agents` resources and requires a 2.7.2 executable; set
 `RETROSPECTIVE_KIMI_BINARY` when another version is on PATH. No real conversation, memory,
 retrospective state, or GitHub destination is read or written.
 
+## The behavioral Gate: one matrix, three adapters
+
+`test_retrospective_gate.py` is the shared external-behavior matrix: 38 cases over the modes,
+Retro windows, adapter selection, degraded capabilities, approval safety, destination safety,
+state compatibility and data availability of one Retrospective run. Each case runs three times,
+once per Agent adapter, through the same `scripts/retrospective.py` entrypoint and nothing else.
+What differs natively lives in a small profile per adapter — where its transcripts, its
+instruction files and its Skill sources are — so a case never re-tests a parser: it asks the
+shared entrypoint what a user would see.
+
+```
+python3 labs/evals/retro_gate.py                  # one column per adapter, one rate each
+python3 labs/evals/retro_gate.py --adapter kimi   # one adapter's evidence
+python3 labs/evals/retro_gate.py --json           # the same evidence as a record
+python3 labs/evals/retro_gate.py --live           # add the opt-in native end-to-end draws
+```
+
+The report is the point. Adapter evidence is reported separately: `claude 37/37`,
+`qwen 37/37`, `kimi 37/37` are three measurements, and no column supports a claim about another
+(ADR-0002). A case an adapter never measured prints `—`, and `--live` draws land in their own
+columns, so an unspent live check is never read as a pass. `--live` is the only part that spends
+model sessions; the rest costs the offline suite about a minute. The record names the Candidate
+tree it scored by hash, and lands in the gitignored `results/` unless you pass `--no-save`.
+
 ## Fixture vaults
 
 Small, hand-written and synthetic. Each one is built to provoke one behaviour.

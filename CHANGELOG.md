@@ -111,12 +111,12 @@ cases — and `retro_gate.py` at **claude 38/38, qwen 38/38, kimi 38/38** agains
 `skills/retrospective` and `labs/retrospective` still hold. The two live legs of #36 were **not**
 re-spent — no runtime byte has moved since that tree, so the Qwen draw recorded above is this
 switch's live evidence too, and Kimi still has none. The working install
-(`~/dikology/.agents/skills/retrospective/`, vault commit `59aacfc`) is a byte copy of the tree:
-`diff -r` clean against `skills/retrospective`, `tree_hash` equal, 8 files. The original
+(`~/dikology/.agents/skills/retrospective/`, vault commits `0948204` and `7aabae0`) is a byte copy of
+the tree: `diff -r` clean against `skills/retrospective`, `tree_hash` equal, 8 files. The original
 Claude-specific skill was moved, not deleted, to
 `~/dikology/.agents/skills-archive/retrospective-claude-original-2026-11-30/`, outside every folder an
-agent reads for skills, with `ROLLBACK.md` beside it giving the restore commands and `v0.3.0` (which
-peels to `22d4af7`) the source it rolls forward to.
+agent reads for skills, with `ROLLBACK.md` beside it giving the restore commands and naming `v0.3.0`
+(peeling to `22d4af7`) as the release the copy came from.
 
 **The post-install smoke check is now a script, and a claim about one copy.** `retro_gate.py` says
 what an adapter does with transcripts; nothing until now said that the folder a user installed

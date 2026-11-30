@@ -313,6 +313,23 @@ used for companion, with the Gate's table in the commit message. `run_evals.py -
 companion's and improve's, and the hash in the Gate record is what ties a column to the bytes it
 scored: edit the Candidate after the run and the record no longer describes it.
 
+## After an install: the smoke check on one copy
+
+Every suite above scores a tree. None of them says the folder someone installed answers when it is
+called. `retro_smoke.py` is that check, for one copy on one machine:
+
+```
+python3 labs/evals/retro_smoke.py                        # the Stable copy in this repo
+python3 labs/evals/retro_smoke.py --install ~/vault/.agents/skills/retrospective --expect-tree <hash>
+```
+
+It drives note mode, current-session and a digest through the installed entrypoint against a
+throwaway `RETROSPECTIVE_STATE_DIR` and synthetic transcript homes, fingerprints the state folders
+`--protect` names, and fails the run if any of them moved. Each call is one CLI argument answered
+offline — no model session, so no Draw language attaches — and the verdict is about that copy, never
+about an adapter's support. `test_retro_smoke.py` holds the checks on the checker, and the record
+lands in the same gitignored `results/` as the Gate's.
+
 ## Fixture vaults
 
 Small, hand-written and synthetic. Each one is built to provoke one behaviour.

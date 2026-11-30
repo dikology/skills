@@ -102,6 +102,47 @@ full-session retrieval as well as the digest, so a drill into a session the dige
 can return nothing; and `unsupported_destinations` / `rule_destinations` are capability answers
 handed to the agent, not enforcement inside core (#35 left both open with reasons).
 
+**Post-release: the live installation was switched to these bytes (#37, 2026-11-30).** Nothing moved
+before the release checks were re-run on the copy that ships: `python3 -m unittest discover -s
+labs/evals` at **592 tests OK, 2 skipped** — the release's 585 plus the 7 new `test_retro_smoke.py`
+cases — and `retro_gate.py` at **claude 38/38, qwen 38/38, kimi 38/38** against candidate tree
+`d8f682db9f1ab29d`, in `labs/evals/results/retro-gate-2026-11-30T092330-474011+0000/gate.json`
+(`measured_at` 2026-11-30T09:23:30Z): the tree that ships, the tree #35 scored, and the tree
+`skills/retrospective` and `labs/retrospective` still hold. The two live legs of #36 were **not**
+re-spent — no runtime byte has moved since that tree, so the Qwen draw recorded above is this
+switch's live evidence too, and Kimi still has none. The working install
+(`~/dikology/.agents/skills/retrospective/`, vault commit `59aacfc`) is a byte copy of the tree:
+`diff -r` clean against `skills/retrospective`, `tree_hash` equal, 8 files. The original
+Claude-specific skill was moved, not deleted, to
+`~/dikology/.agents/skills-archive/retrospective-claude-original-2026-11-30/`, outside every folder an
+agent reads for skills, with `ROLLBACK.md` beside it giving the restore commands and `v0.3.0` (which
+peels to `22d4af7`) the source it rolls forward to.
+
+**The post-install smoke check is now a script, and a claim about one copy.** `retro_gate.py` says
+what an adapter does with transcripts; nothing until now said that the folder a user installed
+answers when called. `python3 labs/evals/retro_smoke.py --install <copy> --expect-tree <hash>` drives
+one installed entrypoint through note mode, current-session and a digest on a throwaway
+`RETROSPECTIVE_STATE_DIR` with synthetic transcript homes, and hashes the state folders `--protect`
+names. On the vault copy: **14 of 14 checks across 9 calls**, in
+`labs/evals/results/post-install-smoke-2026-11-30T094409-431127+0000/smoke.json` (`measured_at`
+2026-11-30T09:44:10Z) — note filed under the adapter's own session identity on both the Qwen and the
+Claude leg, both digests listing their seeded sessions and neither warning, no call printing a path
+inside the real home, the real `~/.agents/retrospective/` fingerprinted `a71bcafc…` before the run and
+re-taken equal after it, `~/.retrospective/` still `absent`, and the install equal to the expected
+tree. It spent no model session: every call is the entrypoint answering a CLI argument, so these are
+deterministic checks with no Draw language attached.
+
+**Two places where this switch is thinner than it looks.** Load was proved for Qwen by one headless
+session in the switched project with an isolated `QWEN_HOME` and no chat recording, whose init event
+listed `retrospective` exactly once with the skill present only under `.agents/skills/` — on
+**0.29.1**, one release past the 0.28.3 this version measures, and with no saved artifact behind the
+line. The `.claude/skills/retrospective` symlink the switch added is the vault's convention and was
+not exercised by a live Claude session; the Claude leg rests on the fixture suites and the smoke
+record above. Kimi gained no install and no draw, as #36 left it. What nobody converts is the original
+skill's `inbox.md` and `ledger.md`: the Library copy reads a different state folder, so notes filed
+before the switch stay in the archived format until the maintainer decides otherwise — stated in
+[docs/retrospective.md](docs/retrospective.md).
+
 ## [0.2.0] — 2026-11-21, tagged
 
 **improve joins the Library.** `skills/.claude-plugin/plugin.json` and

@@ -39,6 +39,40 @@ Then run `/retrospective`, or say "retro", "what did we learn", "session review"
 Requires Python 3.9+ on PATH: every operation goes through
 `python3 skills/retrospective/scripts/retrospective.py`, the skill's single entrypoint.
 
+### Switching a working installation
+
+The Library holds the only canonical retrospective source. An installed folder is a copy of a
+release, never a fork to develop: switching means replacing the bytes where they already sit and
+moving what was there before somewhere no agent looks for skills, so the rollback stays usable while
+nothing independent keeps evolving. #37 did that on 2026-11-30 in the maintainer's vault: Library
+0.3.0 at `.agents/skills/retrospective/`, the original Claude-specific skill frozen under
+`.agents/skills-archive/`, its `ROLLBACK.md` carrying the restore commands.
+
+That vault keeps one skill source per folder, which is why the copy sits under `.agents/skills/`
+rather than `.qwen/skills/`: Qwen Code reads both as project skill folders, so a skill in either one
+loads without a second copy. Observed on Qwen 0.29.1 — one release past the 0.28.3 this version
+measures — in a session whose project held the skill only under `.agents/skills/retrospective/`,
+which registered it once and no other copy of it. `.qwen/skills/retrospective/` stays the documented
+path above; which folders a runtime happens to scan is not what this page's support claim is about.
+
+A machine that made the switch has two state locations on it, because the original skill wrote a
+different pair of files:
+
+| | Where | Read by |
+|---|---|---|
+| this skill | `~/.retrospective/` (`RETROSPECTIVE_STATE_DIR`), created on the first write | the Library copy |
+| before the switch | `~/.agents/retrospective/` — `inbox.md`, `ledger.md` (`RETRO_HOME`) | the archived copy only |
+
+The Library copy reads nothing out of the second one, so notes filed before a switch do not turn up in
+a report. Nothing was converted: a switch has to prove it left real state alone, and turning old
+records into new ones is a separate decision for the maintainer.
+
+Claude reaches this skill through the plugin or a `.claude/skills/` folder. That vault's plugin is
+still pinned to `v0.2.0`, which ships no retrospective, so #37 added a
+`.claude/skills/retrospective` symlink to the installed copy — the vault's own convention for
+reaching a Claude session, and not exercised by a live Claude run during the switch. Once the plugin
+is at 0.3.0 or later the symlink should go, so that one copy is the source.
+
 ## What you get in each runtime
 
 Same on all three: note mode, current-conversation review, multi-session review over a

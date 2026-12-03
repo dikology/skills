@@ -4,6 +4,129 @@ All notable changes to this Library. Versions follow [semver](https://semver.org
 the Library stays on 0.x until companion has run about ten real sessions with no
 workaround and its evals pass.
 
+## [0.3.1] — 2026-12-03, in the PR, not tagged
+
+**Why a patch carries a fourth skill.** Nothing here is a new capability: the skill ran in a
+consuming vault before this release, and what changed is that the Library can now see the repos
+its own copies live in. 0.3.1 says *fix plus a copy that already worked*, and the manifests moving
+to `0.3.1` is what makes that the version a consumer pins to get the fourth skill.
+
+**`reviewing-agent-context` joins the Library, and an empty audit stops reading as a pass (#43).**
+Until now the only copy of this skill lived in one consuming vault, and its discovery had two
+blind spots that made a green result meaningless in exactly the repos it was written for:
+`CANONICAL_SURFACE` held `skills/` and `.claude/skills/` but not the harness-agnostic
+`.agents/skills/`, and neither walker followed the install links a vault actually uses
+(`.claude/skills/<name> -> ../../.agents/skills/<name>`). Nothing was added to the rubric checks.
+
+**Measured on `dikology/dikology` @ `dc9bf1f`** — the repo #43 reproduced on, one commit past the
+`4733a5f` in its report. Old copy, `--scope canonical`: **0 files in scope, 0 inventory rows
+checked, 0 findings, "Always-tier budget: ~0 tokens", exit 0**. Fixed copy, same command:
+**403 files in scope, 23 skills, 2,975 always-tier tokens, 108 errors and 234 warnings, exit 1**.
+Of the 26 `SKILL.md` files under `.agents/skills/`, 23 are counted and 3 are not, because they
+ship inside a `.venv` that `SKIP_DIRS` prunes. Acceptance 1 holds as an equality, not a growth:
+the canonical inventory now equals a repo-scope run restricted to the three surface prefixes,
+403 paths against 403. Acceptance 2 holds too — old `run_skill_evals.py .` printed *"0 passed,
+0 failed, 0 skipped"* and exited 0; the fixed runner executes the cases file and reports
+**1 pass, 1 fail, 8 skips, exit 1**.
+
+**Three changes, and the third is the one that matters.** `.agents/skills/` joins
+`CANONICAL_SURFACE`, and `.qwen/skills/` — the folder qwen reads instead of `.claude/skills/` —
+joins the skill-location list, now one tuple (`audit_context.SKILL_DIRS`) that the runner's
+`SKILL_ROOTS` derives from, so the two halves cannot drift about what a skill location is.
+Walks follow links and key every visit on the resolved **directory**: a skill reached both by
+folder and by install link is one inventory row, one set of findings, and one copy of its
+description in the always-tier sum, while two folders that share one `SKILL.md` stay two skills,
+because two folders is what a runtime lists and what it pays for. Keying on the file instead made
+the audit report one skill where the runner reported two — the same disagreement between the
+halves this ticket was filed about. Which path a de-duplicated row names is walk order, not which
+one is real, so a report can name `.claude/skills/<name>` for bytes that live in `.agents/skills/`;
+the count and the cost are right either way. **A scope that finds nothing now exits 2** naming the
+directories it searched, both in the validator (zero in-scope files, or a canonical surface with
+no skill on it) and in the runner (no skill under the five roots, or skills with no cases file).
+`--fail-on never` does not waive it: that flag is about findings, and a run that read nothing has
+no findings to waive. A `--scope repo` run that finds files but no skill still exits clean — an
+audit of a repo that has no skills is a legitimate audit — and now prints **"No skill was found"**
+with the folders searched, so a green page cannot be read as a pass on skills. All three
+traversals now share one walker (`walk_repo`), so the link guard is one function instead of two
+copies and an omission — the locator had no cycle guard at all, and inherits one now. A
+`--exclude` pattern that matched nothing is likewise reported as matched nothing, which is the
+same honesty pointing the other way.
+
+**Part 4 of the ask, as a flag only.** `--exclude <path>` (repeatable) drops a staging area, a
+nested repo or a frozen archive from the checks. Excluded files stay in the report's **Declared
+exclusions** table with their count and the reason they were dropped, so excluding never prints
+as "checked and clean". Measured on the repo #43 cites: `--scope repo` over `dikology/dikology`
+@ `dc9bf1f` reports **229 errors and 388 warnings**; the same run with
+`--exclude thinking-mind --exclude tapestry --exclude .agents/skills-archive` reports **115 and
+364** — those three areas carry 114 errors and 24 warnings, close to the 113-of-227 the ticket
+measured a month ago on two of them. The table groups by top-level directory, so a nested exclude
+appears under `.agents/`; the exact patterns sit on the line above it. What was deliberately
+*not* built is the other half of that optional item — parsing a consuming repo's own ignore
+config: it would add a schema and a reader for a
+format this Library does not own, which is the move ADR-0001 already rejected for Overlays.
+
+**One content change was needed to publish it, and the fix is what surfaced it.** Now that the
+runner can see the file, `trigger-2` fails: its `owner` is `dataviz-reports`, a skill that
+exists neither in the vault (23 skill folders) nor in this Library. That is the case file naming
+a dependency no repo has, which is precisely what a silent-green runner hid. The published copy
+re-points the case at `improve` — "Review this note and tell me what to fix in it" — a real
+neighbour whose boundary with a repo-wide audit is worth testing here. The vault copy keeps its
+stale owner; #43 names it as a consumer-side defect the fix exposed, not one this release fixes
+for someone else's repo.
+
+**What ships, byte for byte.** `skills/reviewing-agent-context` (Stable) and
+`labs/reviewing-agent-context` (Candidate) are introduced together — `diff -r` clean, and equal
+under the harness's own `tree_hash`: **`9b81e692696b43a6`** on both arms, which is the digest every
+number in this entry was measured on. 7 files and 1,856 lines: `SKILL.md`, `references/rubric.md`,
+`references/report-template.md`,
+`scripts/audit_context.py`, `scripts/run_skill_evals.py`, `scripts/cases_schema.py`,
+`evals/cases.json`. Standard library only (`argparse`, `json`, `os`, `re`, `shlex`, `shutil`,
+`subprocess`, `sys`, `collections`), no package dependency, no installer. Its two test suites do
+**not** ship: `test_audit_context.py` and `test_run_skill_evals.py` now live in `labs/evals/`
+with the rest of the harness, per the rule that nothing a user installs reads a test file. Each
+exposes its cases to `unittest discover`, because a file of plain functions is imported by the
+full run and collected as zero tests — green, and meaningless. Suites: **37 cases** (was 25) and
+**23 cases** (was 19), 0 failed; the whole offline harness is **654 tests OK, 2 skipped** — 592
+before this work, plus 38 and 24. The extra one in each is a parity check that fails the run if a
+case is ever defined below the exposure call and silently drops out of discover; it earned its
+place the day it was written, when it caught exactly that.
+
+**Measured in its own home.** `audit_context.py . --scope canonical` over this Library: 18
+in-scope files, 4 skills, 468 always-tier tokens, 14 warnings, exit 0. `R7.1`'s "no evaluations
+found" now names three skills instead of four, the published one being the one that carries a
+cases file. Eight of the 14 belong to the three pre-existing skills (R2.5 ×3 for a description
+with no trigger phrase, R7.1 ×3, one R8.2 shared passage, one R8.6 path claim) and six are this
+skill's own R8.6 claims: it documents `skills/`, `.agents/skills/`, `.claude/skills/`,
+`.qwen/skills/`, `.cursor/skills/` and `.agents/skills-archive/`, none of which exist in a Library
+that installs nothing. R8.6 is a warning rather than an error precisely because a skill
+legitimately names paths that only a consuming repo has, so those six stay.
+`run_skill_evals.py .`: **1 passed, 0 failed, 9 skipped, exit 0**,
+with both negative owners resolving to `skills/retrospective` and `skills/improve`.
+
+**Not met, and named as not met.** No tag exists yet, so nothing can be pinned to this copy: both
+manifests read `0.3.1` and list four skills **in this PR**, and until it merges and `v0.3.1` is
+cut, the tag a consumer pins — `v0.3.0` — carries three of them. Both READMEs say that next to the
+row that lists the fourth, rather than pointing at a release that does not exist.
+There is no Gate: no Candidate-versus-Stable two-arm run exists, because there was no prior
+Stable copy to score against — the same shape #29 covered for retrospective — so the promotion
+path never ran and this is an introduction, not a promotion. And the skill's own trigger and
+execution cases have never been run against a model: those 9 skips are unmeasured, not passed,
+and `--with-model` was not spent for this entry. The maintainer's vault still runs its own
+unfixed copy; switching that install to these bytes is the consumer-side move, which is what #37
+did for retrospective, and ADR-0001's "fixes land in the Library" is why the fix was written
+here rather than there.
+
+**Known limits of what ships.** `--exclude` takes repo-relative path prefixes, not globs.
+`.qwen/skills/` is now one of the runner's five roots, and a Kimi install folder
+(`.kimi-code/skills/`) is still in neither list — adding it was not this ticket's ask. Neither is
+an install folder on the canonical surface: `.qwen/skills/` and `.cursor/skills/` stay outside
+`CANONICAL_SURFACE`, and `--scope repo` reaches them, as it reaches everything else. Following
+links means an install link that points outside the repo now contributes the files it reaches,
+listed under the link's path inside the repo: that is the skill an agent actually loads, so it
+belongs in the inventory, but the tree shown is not all the tree that was read. A **dangling**
+install link still lands in the JSON as one `kind: other`, zero-token row — it is a real entry in
+the tree, and no check reports on it; no rubric line was added to grade it.
+
 ## [0.3.0] — 2026-11-29, tagged
 
 **retrospective joins the Library, and the Library stops being vault-only.** One skill now

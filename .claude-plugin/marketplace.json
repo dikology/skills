@@ -11,7 +11,7 @@
       "name": "dikology",
       "description": "Companion and Improve: a challenger-style thinking partner and a structural review of one note, over your Obsidian vault. Retrospective: a review of your agent sessions across projects, with evidence-cited Insights and exact write Retro candidates you approve by number — cross-project, no vault required, and one shared core behind a Claude, Qwen and Kimi Agent adapter. Reviewing-agent-context: an audit of a repository's agent context, where a deterministic validator prices every instruction file, rule, skill and doc and checks the machine-decidable rubric lines, and a runner executes any skill's evals/cases.json. No vault needed; the script-driven skills need Python 3.9+.",
       "source": "./skills",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "category": "productivity"
     }
   ]

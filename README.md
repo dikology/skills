@@ -14,10 +14,11 @@ versioned, and installable as a Claude Code plugin marketplace.
 Status: **0.1.1, 0.2.0 and 0.3.0 are released** — tag `v0.3.0` is pushed, so 0.3.0 can be
 pinned at the tag. `retrospective` joins the plugin with its Stable and Candidate copies
 byte-identical, and the tag's annotation names what was measured on those bytes and what was
-not. `reviewing-agent-context` is in the tree and listed in the manifest, and is **not in any
-tag yet** — pinning `v0.3.0` does not give it to you; [the changelog](CHANGELOG.md) says what
-this copy rests on. This stays 0.x until about ten real-vault sessions need no workaround, so
-the Overlay contract may still change.
+not. **0.3.1 is open as a pull request**: both manifests read `0.3.1` and list four skills, and
+`reviewing-agent-context` joins the plugin in that release — until this PR merges and `v0.3.1` is
+cut, pinning `v0.3.0` does not give it to you. [The changelog](CHANGELOG.md) says what this copy
+rests on and what it does not. This stays 0.x until about ten real-vault sessions need no
+workaround, so the Overlay contract may still change.
 See [CHANGELOG](CHANGELOG.md).
 
 [中文版 README](README.zh.md)

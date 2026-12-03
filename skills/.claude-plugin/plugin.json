@@ -1,6 +1,6 @@
 {
   "name": "dikology",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Four agent skills. Companion: a challenger-style thinking partner for an Obsidian vault that takes positions, quotes your own notes back at you, and closes every session with a next-move menu. Improve: a structural review of one note that ends in numbered proposed moves and applies only the ones you approve. Retrospective: a review of your agent sessions across projects — evidence-cited Insights, then exact Rule, Skill-edit and Issue Retro candidates (plus Memory on Claude) that you approve by number. Reviewing-agent-context: an audit of a repository's agent context, where a deterministic validator reports what each instruction file, rule, skill and doc costs to load and which machine-decidable rubric lines it breaks, and runs any skill's evals/cases.json. Companion and improve read a per-vault Overlay; retrospective and reviewing-agent-context need no vault, retrospective runs on Claude, Qwen or Kimi through a separate Agent adapter per runtime, and the two script-driven skills need Python 3.9+.",
   "author": {
     "name": "dikology",

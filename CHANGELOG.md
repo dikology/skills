@@ -4,7 +4,12 @@ All notable changes to this Library. Versions follow [semver](https://semver.org
 the Library stays on 0.x until companion has run about ten real sessions with no
 workaround and its evals pass.
 
-## [0.4.0] — in preparation, not tagged
+## [0.3.1] — 2026-12-03, in the PR, not tagged
+
+**Why a patch carries a fourth skill.** Nothing here is a new capability: the skill ran in a
+consuming vault before this release, and what changed is that the Library can now see the repos
+its own copies live in. 0.3.1 says *fix plus a copy that already worked*, and the manifests moving
+to `0.3.1` is what makes that the version a consumer pins to get the fourth skill.
 
 **`reviewing-agent-context` joins the Library, and an empty audit stops reading as a pass (#43).**
 Until now the only copy of this skill lived in one consuming vault, and its discovery had two
@@ -98,12 +103,10 @@ legitimately names paths that only a consuming repo has, so those six stay.
 `run_skill_evals.py .`: **1 passed, 0 failed, 9 skipped, exit 0**,
 with both negative owners resolving to `skills/retrospective` and `skills/improve`.
 
-**Not met, and named as not met.** Nothing is tagged, so nothing can pin this skill yet —
-`v0.3.0` does not contain it, which is why both READMEs say so next to the row that lists it.
-Both manifests now list **four** skills while still reading version **0.3.0**: that version number
-belongs to a tag whose tree carries three of them, and publishing without a release leaves the
-pair mismatched on purpose — the 0.4.0 release commit is what moves both numbers, and until then
-`skills/` at HEAD is the only place the fourth skill exists.
+**Not met, and named as not met.** No tag exists yet, so nothing can be pinned to this copy: both
+manifests read `0.3.1` and list four skills **in this PR**, and until it merges and `v0.3.1` is
+cut, the tag a consumer pins — `v0.3.0` — carries three of them. Both READMEs say that next to the
+row that lists the fourth, rather than pointing at a release that does not exist.
 There is no Gate: no Candidate-versus-Stable two-arm run exists, because there was no prior
 Stable copy to score against — the same shape #29 covered for retrospective — so the promotion
 path never ran and this is an introduction, not a promotion. And the skill's own trigger and

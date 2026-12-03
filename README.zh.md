@@ -1,7 +1,8 @@
 # skills
 
-给用 Obsidian 笔记库思考的人写的智能体技能（Agent Skills）；从 0.3.0 起，也包含审阅
-智能体会话的技能。MIT 许可，有版本号，可以作为 Claude Code 插件市场安装。
+给用 Obsidian 笔记库思考的人写的智能体技能（Agent Skills）；也用来审阅智能体会话
+（从 0.3.0 起），以及审阅一个仓库给智能体准备了哪些上下文。MIT 许可，有版本号，可以作为
+Claude Code 插件市场安装。
 
 [English README](README.md)
 
@@ -10,10 +11,13 @@
 | [`companion`](skills/companion/SKILL.md) | 一个会反驳你的思考伙伴。开口之前先读你的笔记，表明立场；你现在说的话和过去写的矛盾时，它会把你自己的原话引出来；每次对话都以一份"下一步"菜单收尾。 |
 | [`improve`](skills/improve/SKILL.md) | 一篇笔记的结构审阅。它读完这篇笔记和所有链接到它的笔记，回给你一份以编号"待改项"收尾的诊断；在你按编号批准之前，它一个文件都不改。批准后只改你点名的那几条，你的原文一字不动，并把做过的事记进日志。 |
 | [`retrospective`](skills/retrospective/SKILL.md) | 针对智能体会话的复盘。它读取某个智能体运行时已经保存的会话记录——Claude、Qwen 或 Kimi——给出 4–6 条带出处的跨会话 Insight（引用到具体项目和会话），再给出最多 7 条写死的改动候选（Rule、改 Skill、建 Issue，以及仅 Claude 支持的 Memory），只有你按编号回复后才落地。不需要笔记库，也不需要 Overlay。能力、写入目标、支持版本与限制见 [docs/retrospective.md](docs/retrospective.md)（英文）。 |
+| [`reviewing-agent-context`](skills/reviewing-agent-context/SKILL.md) | 审阅一个仓库的智能体上下文。一个确定性的校验脚本走一遍目录，报告每份指令文件、规则、技能、文档和生成物要占多少上下文，并对照可机器判定的评分条：断链与过深的引用、没人链接的附带文件、超长的正文、会过期的说法、重复的段落、always 层的 token 预算。之后由你按 rubric 决定留、并、挪还是删。它也会执行任意技能的 `evals/cases.json`，逐条给出判定。不需要笔记库；脚本需要 Python 3.9+。 |
 
 状态：**0.1.1、0.2.0 和 0.3.0 已发布**——标签 `v0.3.0` 已推送，可以按标签固定 0.3.0。
 retrospective 进入插件，它的 Stable 副本和 Candidate 副本逐字节相同，
-标签说明里写清了这些字节上测过什么、没测过什么。在大约十次真实笔记库的会话
+标签说明里写清了这些字节上测过什么、没测过什么。`reviewing-agent-context` 已经在仓库里，
+也写进了清单，但**还没有进任何标签**——固定 `v0.3.0` 拿不到它；[CHANGELOG](CHANGELOG.md)
+写明这份副本凭什么。在大约十次真实笔记库的会话
 都不再需要变通之前，版本号保持 0.x，所以 Overlay 的约定还可能变。
 变更见 [CHANGELOG](CHANGELOG.md)。
 
@@ -40,13 +44,15 @@ retrospective 进入插件，它的 Stable 副本和 Candidate 副本逐字节�
 留给之后的多会话复盘。
 
 **Cursor、Codex 或任何能读 Agent Skills 的智能体。** `skills/` 下的每个技能文件夹都是
-一个普通的技能。把 `skills/companion/`、`skills/improve/` 和 `skills/retrospective/`
-复制到你的智能体的技能目录即可——qwen 认的是 `.qwen/skills/<技能名>/`，它不读
-`.claude/skills/`；Kimi 认的是 `.kimi-code/skills/<技能名>/`。
+一个普通的技能。把 `skills/companion/`、`skills/improve/`、`skills/retrospective/` 和
+`skills/reviewing-agent-context/` 复制到你的智能体的技能目录即可——qwen 认的是
+`.qwen/skills/<技能名>/`，它不读 `.claude/skills/`；Kimi 认的是 `.kimi-code/skills/<技能名>/`。
 
-**retrospective 还需要 Python 3.9+**：所有会话、便签、写入目标和状态操作都走
-`python3 skills/retrospective/scripts/retrospective.py` 这一个入口。只用标准库——
-不装包、不需要安装器、没有任何遥测。它读取的只是你的智能体在本机上已经存下的会话记录。
+**retrospective 和 reviewing-agent-context 还需要 Python 3.9+**：retrospective 的会话、便签、
+写入目标和状态操作都走 `python3 skills/retrospective/scripts/retrospective.py` 这一个入口；
+上下文审阅走 `python3 skills/reviewing-agent-context/scripts/audit_context.py <仓库>`，
+同目录还有 `run_skill_evals.py` 用来跑某个技能的用例。只用标准库——
+不装包、不需要安装器、没有任何遥测。retrospective 读取的只是你的智能体在本机上已经存下的会话记录。
 
 ## 做法：通用技能 + Overlay
 
@@ -163,12 +169,15 @@ Kimi 的依据是针对 2.7.2 存储与事件格式的 fixture 加行为矩阵�
 
 - `skills/`：稳定版技能，插件发布的就是这些。它就是插件根目录：安装时只复制这个文件夹，
   其余都不带。插件清单在它里面的 `.claude-plugin/`。
-- `labs/companion/`、`labs/improve/` 和 `labs/retrospective/`：Candidate，每个技能一份
-  工作副本。必须先和自己的稳定版对比打分，才能替换它。测试和 fixture 都在 `labs/evals/`，
-  不进运行时包。
+- `labs/companion/`、`labs/improve/`、`labs/retrospective/` 和 `labs/reviewing-agent-context/`：
+  Candidate，每个技能一份工作副本。必须先和自己的稳定版对比打分，才能替换它。测试和
+  fixture 都在 `labs/evals/`，不进运行时包。唯一的例外是技能自带的 `evals/cases.json`：
+  那是技能自己要跑的数据，不是本工具的测试，而 R7.1 要求它和被描述的技能放在同一处。
 - `labs/evals/`：评测工具：合成的 Fixture 笔记库、写好剧本的会话、评分器。按名字跑
   任何技能（`run_evals.py improve`），用例取自 `labs/evals/cases/<技能名>.json`。
   `retro_gate.py` 按适配器分列给 retrospective 的行为矩阵打分。
+  `test_audit_context.py` 和 `test_run_skill_evals.py` 是上下文校验脚本自己的测试——不跑模型，
+  和这里其他测试一起被 `unittest discover` 收进去。
 - 仓库根目录的 `.claude-plugin/`：插件市场的清单文件。
 - `GLOSSARY.md`：术语表（英文）：Overlay、Agent adapter、Corpus、Consuming vault、
   Fixture vault、Stable/Candidate、Retrospective、Retro note、Retro candidate。

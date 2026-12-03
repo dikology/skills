@@ -330,6 +330,22 @@ offline — no model session, so no Draw language attaches — and the verdict i
 about an adapter's support. `test_retro_smoke.py` holds the checks on the checker, and the record
 lands in the same gitignored `results/` as the Gate's.
 
+## The context validator's own suites
+
+`reviewing-agent-context` ships three scripts and no tests, so its checks are tested from here —
+against `labs/reviewing-agent-context/`, the Candidate, like every other suite in this folder:
+
+```
+python3 labs/evals/test_audit_context.py       # the validator: inventory, tiers, scope, exits
+python3 labs/evals/test_run_skill_evals.py     # the runner: discovery, verdict rows, exit codes
+```
+
+Both are deterministic and spend no model call; the runner's model half is exercised through an
+injected fake. Each case is exposed to `unittest discover` as a method, so the full run counts
+them rather than importing the file and finding nothing. They hold the checks that keep a clean
+run honest: a skill under `.agents/skills/` is on the canonical surface, a skill reached through
+an install link is counted once, and a scope or a run that found nothing exits 2 rather than 0.
+
 ## Fixture vaults
 
 Small, hand-written and synthetic. Each one is built to provoke one behaviour.

@@ -1,20 +1,23 @@
 # skills
 
-Agent skills for people who think in an Obsidian vault — and, since 0.3.0, for reviewing
-the agent sessions themselves. MIT licensed, versioned, and installable as a Claude Code
-plugin marketplace.
+Agent skills for people who think in an Obsidian vault, for reviewing the agent sessions
+themselves (since 0.3.0), and for auditing the agent context a repository ships. MIT licensed,
+versioned, and installable as a Claude Code plugin marketplace.
 
 | Skill | What it does |
 |---|---|
 | [`companion`](skills/companion/SKILL.md) | A challenger-style thinking partner. It reads your notes before it speaks, takes a position, quotes your own past writing where it contradicts you, and ends every session with a next-move menu. |
 | [`improve`](skills/improve/SKILL.md) | A structural review of one note. It reads the note and the notes that link to it, replies with a diagnosis ending in numbered proposed moves, changes no file until you approve moves by number, then applies only those, keeps your prose verbatim, and logs what it did. |
 | [`retrospective`](skills/retrospective/SKILL.md) | A retro over your agent sessions. It reads the transcripts one agent runtime already saved — Claude, Qwen or Kimi — reports 4–6 cross-session Insights with citations to the projects and sessions behind them, then proposes at most 7 exact writes (Rule, Skill edit, GitHub Issue, and Memory on Claude) that it applies only after you reply with numbers. Needs no vault and no Overlay. [Capabilities, destinations, supported versions and limits](docs/retrospective.md). |
+| [`reviewing-agent-context`](skills/reviewing-agent-context/SKILL.md) | An audit of a repository's agent context. A deterministic validator walks the tree and reports what each instruction file, rule, skill, doc and generated artifact costs to load, beside the machine-decidable rubric lines it breaks: broken and over-deep links, orphaned bundles, oversized bodies, time-sensitive claims, duplicated passages, the always-tier token budget. Then you decide what to keep, merge, move or delete against the rubric. It also executes any skill's `evals/cases.json` and prints one verdict per case. Needs no vault; its scripts need Python 3.9+. |
 
 Status: **0.1.1, 0.2.0 and 0.3.0 are released** — tag `v0.3.0` is pushed, so 0.3.0 can be
 pinned at the tag. `retrospective` joins the plugin with its Stable and Candidate copies
 byte-identical, and the tag's annotation names what was measured on those bytes and what was
-not. This stays 0.x until about ten real-vault sessions need no workaround, so the
-Overlay contract may still change.
+not. `reviewing-agent-context` is in the tree and listed in the manifest, and is **not in any
+tag yet** — pinning `v0.3.0` does not give it to you; [the changelog](CHANGELOG.md) says what
+this copy rests on. This stays 0.x until about ten real-vault sessions need no workaround, so
+the Overlay contract may still change.
 See [CHANGELOG](CHANGELOG.md).
 
 [中文版 README](README.zh.md)
@@ -42,14 +45,18 @@ Run `/retrospective` anywhere — it reviews agent sessions, not notes — or
 `/retrospective note <text>` to file one line for a later review.
 
 **Cursor, Codex or any agent that reads Agent Skills.** Each skill folder under `skills/`
-is a plain skill. Copy `skills/companion/`, `skills/improve/` and `skills/retrospective/`
-into your agent's skills directory — for qwen that is `.qwen/skills/<name>/`, not
-`.claude/skills/`, which qwen does not read; for Kimi it is `.kimi-code/skills/<name>/`.
+is a plain skill. Copy `skills/companion/`, `skills/improve/`, `skills/retrospective/` and
+`skills/reviewing-agent-context/` into your agent's skills directory — for qwen that is
+`.qwen/skills/<name>/`, not `.claude/skills/`, which qwen does not read; for Kimi it is
+`.kimi-code/skills/<name>/`.
 
-**retrospective needs Python 3.9+** as well: every session, note, destination and state
-operation goes through `python3 skills/retrospective/scripts/retrospective.py`, its one
-entrypoint. Standard library only — no package to install, no installer, no telemetry. It
-reads the transcripts your agent already saved, on the machine they were saved on.
+**retrospective and reviewing-agent-context need Python 3.9+** as well: every retrospective
+session, note, destination and state operation goes through
+`python3 skills/retrospective/scripts/retrospective.py`, its one entrypoint; the context
+audit goes through `python3 skills/reviewing-agent-context/scripts/audit_context.py <repo>`,
+with `run_skill_evals.py` beside it for a skill's cases. Standard library only — no package
+to install, no installer, no telemetry. retrospective reads the transcripts your agent
+already saved, on the machine they were saved on.
 
 ## The pattern: generic skill + Overlay
 
@@ -175,13 +182,18 @@ with every limit spelled out.
 - `skills/` holds the stable skills, the ones the plugin ships. It is the plugin root:
   an install copies this folder and nothing else. Its `.claude-plugin/` holds the
   plugin manifest.
-- `labs/companion/`, `labs/improve/` and `labs/retrospective/` are the Candidates: the
-  working copies, one per skill, scored against the stable copy before either may replace it.
-  Tests and fixtures live in `labs/evals/`, never inside a shipped runtime package.
+- `labs/companion/`, `labs/improve/`, `labs/retrospective/` and `labs/reviewing-agent-context/`
+  are the Candidates: the working copies, one per skill, scored against the stable copy
+  before either may replace it.
+  Tests and fixtures live in `labs/evals/`, never inside a shipped runtime package. The one
+  thing that does ship is a skill's own `evals/cases.json` — that is data the skill runs, not a
+  test of the harness, and R7.1 demands it sit beside the skill it describes.
 - `labs/evals/` is the eval harness: synthetic Fixture vaults, scripted sessions,
   graders. It runs any skill by name (`run_evals.py improve`), taking that skill's
   cases from `labs/evals/cases/<skill>.json`. `retro_gate.py` scores the retrospective
-  behavior matrix one column per Agent adapter.
+  behavior matrix one column per Agent adapter. `test_audit_context.py` and
+  `test_run_skill_evals.py` are the context validator's own suites — deterministic, no
+  model, and collected by the same `unittest discover` run as everything else here.
 - `.claude-plugin/` at the repo root holds the marketplace manifest.
 - `GLOSSARY.md` is the glossary: Overlay, Agent adapter, Corpus, Consuming vault, Fixture
   vault, Stable/Candidate, Retrospective, Retro note, Retro candidate.

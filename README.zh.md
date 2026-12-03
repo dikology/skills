@@ -13,12 +13,11 @@ Claude Code 插件市场安装。
 | [`retrospective`](skills/retrospective/SKILL.md) | 针对智能体会话的复盘。它读取某个智能体运行时已经保存的会话记录——Claude、Qwen 或 Kimi——给出 4–6 条带出处的跨会话 Insight（引用到具体项目和会话），再给出最多 7 条写死的改动候选（Rule、改 Skill、建 Issue，以及仅 Claude 支持的 Memory），只有你按编号回复后才落地。不需要笔记库，也不需要 Overlay。能力、写入目标、支持版本与限制见 [docs/retrospective.md](docs/retrospective.md)（英文）。 |
 | [`reviewing-agent-context`](skills/reviewing-agent-context/SKILL.md) | 审阅一个仓库的智能体上下文。一个确定性的校验脚本走一遍目录，报告每份指令文件、规则、技能、文档和生成物要占多少上下文，并对照可机器判定的评分条：断链与过深的引用、没人链接的附带文件、超长的正文、会过期的说法、重复的段落、always 层的 token 预算。之后由你按 rubric 决定留、并、挪还是删。它也会执行任意技能的 `evals/cases.json`，逐条给出判定。不需要笔记库；脚本需要 Python 3.9+。 |
 
-状态：**0.1.1、0.2.0 和 0.3.0 已发布**——标签 `v0.3.0` 已推送，可以按标签固定 0.3.0。
-retrospective 进入插件，它的 Stable 副本和 Candidate 副本逐字节相同，
-标签说明里写清了这些字节上测过什么、没测过什么。**0.3.1 已经开成 PR**：两份清单都写
-`0.3.1`、都列四个技能，`reviewing-agent-context` 随这个版本进入插件——在这个 PR 合进去、
-`v0.3.1` 打出标签之前，固定 `v0.3.0` 拿不到它。[CHANGELOG](CHANGELOG.md)
-写明这份副本凭什么、没凭什么。在大约十次真实笔记库的会话
+状态：**0.1.1、0.2.0、0.3.0 和 0.3.1 已发布**——标签 `v0.3.1` 已推送，可以按标签固定 0.3.1。
+retrospective 在 0.3.0 进入插件，它的 Stable 副本和 Candidate 副本逐字节相同；0.3.1 用同样的方式
+加入 `reviewing-agent-context`：两份清单都写 `0.3.1`、都列四个技能，要拿到第四个就得固定
+`v0.3.1`（`v0.3.0` 只有三个）。这些副本凭什么、没凭什么，
+写在 [CHANGELOG](CHANGELOG.md) 和标签说明里。在大约十次真实笔记库的会话
 都不再需要变通之前，版本号保持 0.x，所以 Overlay 的约定还可能变。
 变更见 [CHANGELOG](CHANGELOG.md)。
 
@@ -34,7 +33,7 @@ retrospective 进入插件，它的 Stable 副本和 Candidate 副本逐字节�
 想固定版本，就按发布标签添加市场。在你改标签之前，技能不会自己变：
 
 ```
-/plugin marketplace add https://github.com/dikology/skills.git#v0.3.0
+/plugin marketplace add https://github.com/dikology/skills.git#v0.3.1
 /plugin install dikology@dikology-skills
 ```
 

@@ -11,14 +11,13 @@ versioned, and installable as a Claude Code plugin marketplace.
 | [`retrospective`](skills/retrospective/SKILL.md) | A retro over your agent sessions. It reads the transcripts one agent runtime already saved — Claude, Qwen or Kimi — reports 4–6 cross-session Insights with citations to the projects and sessions behind them, then proposes at most 7 exact writes (Rule, Skill edit, GitHub Issue, and Memory on Claude) that it applies only after you reply with numbers. Needs no vault and no Overlay. [Capabilities, destinations, supported versions and limits](docs/retrospective.md). |
 | [`reviewing-agent-context`](skills/reviewing-agent-context/SKILL.md) | An audit of a repository's agent context. A deterministic validator walks the tree and reports what each instruction file, rule, skill, doc and generated artifact costs to load, beside the machine-decidable rubric lines it breaks: broken and over-deep links, orphaned bundles, oversized bodies, time-sensitive claims, duplicated passages, the always-tier token budget. Then you decide what to keep, merge, move or delete against the rubric. It also executes any skill's `evals/cases.json` and prints one verdict per case. Needs no vault; its scripts need Python 3.9+. |
 
-Status: **0.1.1, 0.2.0 and 0.3.0 are released** — tag `v0.3.0` is pushed, so 0.3.0 can be
-pinned at the tag. `retrospective` joins the plugin with its Stable and Candidate copies
-byte-identical, and the tag's annotation names what was measured on those bytes and what was
-not. **0.3.1 is open as a pull request**: both manifests read `0.3.1` and list four skills, and
-`reviewing-agent-context` joins the plugin in that release — until this PR merges and `v0.3.1` is
-cut, pinning `v0.3.0` does not give it to you. [The changelog](CHANGELOG.md) says what this copy
-rests on and what it does not. This stays 0.x until about ten real-vault sessions need no
-workaround, so the Overlay contract may still change.
+Status: **0.1.1, 0.2.0, 0.3.0 and 0.3.1 are released** — tag `v0.3.1` is pushed, so 0.3.1 can be
+pinned at the tag. `retrospective` joined at 0.3.0 with its Stable and Candidate copies
+byte-identical, and 0.3.1 adds `reviewing-agent-context` the same way: both manifests read `0.3.1`,
+both list four skills, and pinning `v0.3.1` is what gets you the fourth — `v0.3.0` carries three.
+What that release was measured on, and what it was not, is in
+[the changelog](CHANGELOG.md) and in the tag annotation. This stays 0.x until about ten real-vault
+sessions need no workaround, so the Overlay contract may still change.
 See [CHANGELOG](CHANGELOG.md).
 
 [中文版 README](README.zh.md)
@@ -36,7 +35,7 @@ To pin a version, add the marketplace at a release tag instead, so the skills
 don't change under you until you move the tag:
 
 ```
-/plugin marketplace add https://github.com/dikology/skills.git#v0.3.0
+/plugin marketplace add https://github.com/dikology/skills.git#v0.3.1
 /plugin install dikology@dikology-skills
 ```
 

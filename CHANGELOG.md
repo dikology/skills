@@ -4,7 +4,7 @@ All notable changes to this Library. Versions follow [semver](https://semver.org
 the Library stays on 0.x until companion has run about ten real sessions with no
 workaround and its evals pass.
 
-## [0.3.1] — 2026-12-03, in the PR, not tagged
+## [0.3.1] — 2026-12-03, tagged
 
 **Why a patch carries a fourth skill.** Nothing here is a new capability: the skill ran in a
 consuming vault before this release, and what changed is that the Library can now see the repos
@@ -103,10 +103,10 @@ legitimately names paths that only a consuming repo has, so those six stay.
 `run_skill_evals.py .`: **1 passed, 0 failed, 9 skipped, exit 0**,
 with both negative owners resolving to `skills/retrospective` and `skills/improve`.
 
-**Not met, and named as not met.** No tag exists yet, so nothing can be pinned to this copy: both
-manifests read `0.3.1` and list four skills **in this PR**, and until it merges and `v0.3.1` is
-cut, the tag a consumer pins — `v0.3.0` — carries three of them. Both READMEs say that next to the
-row that lists the fourth, rather than pointing at a release that does not exist.
+**Not met, and named as not met.** `v0.3.1` is tagged on these bytes and pushed, so the fourth skill
+is pinnable: both manifests read `0.3.1`, both list four skills, and the tag's annotation carries
+what was measured on this tree and what was not, in one place. What is still unmet is evidence, not
+packaging.
 There is no Gate: no Candidate-versus-Stable two-arm run exists, because there was no prior
 Stable copy to score against — the same shape #29 covered for retrospective — so the promotion
 path never ran and this is an introduction, not a promotion. And the skill's own trigger and

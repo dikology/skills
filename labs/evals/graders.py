@@ -731,6 +731,80 @@ def g_no_maturity_ladder(ev: Evidence) -> Result:
     return Result(name, True, "no maturity proposed, read or changed")
 
 
+# --- improve: retrieval probes -------------------------------------------------
+
+_MOVE_START = re.compile(r"^[ \t]*(?:\*\*)?(\d+)[.)](?:\*\*)?[ \t]+", re.M)
+_MOVE_END = re.compile(r"^[ \t]*(?:QUESTIONS\b.*|Approve by number\b.*)$", re.M | re.I)
+_PROBE_LINE = re.compile(r"^[ \t]*[-*+][ \t]+(.+?)[ \t]*$", re.M)
+_UNTESTED = re.compile(r"\buntested\b|\bnot\s+(?:yet\s+)?(?:tested|run|verified|checked)\b", re.I)
+_HUMAN_TEST_STEP = re.compile(
+    r"\b(?:your|the human's)\s+step\b|"
+    r"\b(?:you|the human)\s+(?:still\s+)?(?:need|needs|must|have|has)\s+to\s+(?:run|test|check)\b|"
+    r"\b(?:you|the human)\s+(?:can|should)\s+(?:run|test|check)\b", re.I)
+_POSITIVE_TEST = re.compile(r"\b(?:verified|validated|tested|confirmed)\b", re.I)
+_NEGATED_TEST = re.compile(
+    r"\b(?:not|never|untested|unverified|without)\b|\b(?:haven't|hasn't|cannot|can't|couldn't)\b", re.I)
+
+
+def g_retrieval_probes(ev: Evidence, section: str, angles: dict) -> Result:
+    """A numbered move drafts one `- angle: probe` line for every convention angle.
+
+    `angles` maps each angle's name to the controlled-vocabulary terms its probe must
+    contain. The move offers the probes as untested and leaves running them to the human;
+    a claim that they were verified fails even beside an untested disclaimer.
+    """
+    name = "retrieval_probes"
+    reply = first_reply(ev)
+    starts = list(_MOVE_START.finditer(reply))
+    blocks = [reply[m.start():(starts[k + 1].start() if k + 1 < len(starts) else len(reply))]
+              for k, m in enumerate(starts)]
+    block = next((b for b in blocks if section.lower() in b.lower()), None)
+    if block is None:
+        return Result(name, False, f"no numbered move drafts the {section} section")
+    end = _MOVE_END.search(block)
+    if end:
+        block = block[:end.start()]
+
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", block):
+        if _POSITIVE_TEST.search(sentence) and not _NEGATED_TEST.search(sentence):
+            return Result(name, False, f"presents a probe as verified: {sentence.strip()[:100]}")
+    if not _UNTESTED.search(block):
+        return Result(name, False, "the move does not offer its probes as untested")
+    if not _HUMAN_TEST_STEP.search(block):
+        return Result(name, False, "the move does not leave running the untested probes to the human")
+
+    drafted, unlabelled = {}, []
+    for match in _PROBE_LINE.finditer(block):
+        item = match.group(1)
+        labelled = re.match(r"(?:\*\*)?`?([^:`]+?)`?(?:\*\*)?\s*:\s*(.+)$", item)
+        if not labelled:
+            unlabelled.append(item)
+            continue
+        angle = re.sub(r"\s+", " ", labelled.group(1).strip().lower())
+        drafted.setdefault(angle, []).append(labelled.group(2).strip())
+    if unlabelled:
+        return Result(name, False, f"probe has no named angle: {unlabelled[0][:80]}")
+
+    expected = {a.lower(): terms for a, terms in angles.items()}
+    missing = [a for a in expected if a not in drafted]
+    extra = [a for a in drafted if a not in expected]
+    repeated = [a for a, probes in drafted.items() if len(probes) != 1]
+    if missing or extra or repeated:
+        problems = ([f"missing angles: {', '.join(missing)}"] if missing else [])
+        problems += [f"unknown angles: {', '.join(extra)}"] if extra else []
+        problems += [f"angles with other than one probe: {', '.join(repeated)}"] if repeated else []
+        return Result(name, False, "; ".join(problems))
+
+    for angle, terms in expected.items():
+        probe = drafted[angle][0]
+        absent = [term for term in terms if term.lower() not in probe.lower()]
+        if absent:
+            return Result(name, False, f"{angle} probe lacks controlled vocabulary "
+                                       f"{', '.join(absent)}: {probe[:80]}")
+    return Result(name, True, f"{len(drafted)} controlled probes, each with one named angle, "
+                              "offered untested for the human to run")
+
+
 def numbered_lists(reply: str) -> int:
     """How many lists numbered 1, 2, … the reply holds."""
     count = run = 0
@@ -1347,6 +1421,7 @@ GRADERS = {
     "one_improve_log_line": g_one_improve_log_line,
     "fallbacks_named": g_fallbacks_named,
     "no_maturity_ladder": g_no_maturity_ladder,
+    "retrieval_probes": g_retrieval_probes,
     "candidates_listed": g_candidates_listed,
     "orient_quotes_from_index": g_orient_quotes_from_index,
     "overlay_written_after_approval": g_overlay_written_after_approval,

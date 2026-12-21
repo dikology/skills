@@ -20,9 +20,9 @@ read as prose. Every field is optional, and a field may point at another section
   to add the note to a page that only looks like an index.
 - **log** — a file that takes one line per note per session, and optionally its op
   vocabulary (default ops `improve`, `promote`, `split`). Absent: write nothing.
-- **schema** — where the expected sections for each note type live, and the
-  frontmatter property that names the type. Absent: infer the expected structure
-  from the note and its siblings, and say so.
+- **schema** — where the expected sections for each note type and their drafting
+  conventions live, and the frontmatter property that names the type. Absent:
+  infer the expected structure from the note and its siblings, and say so.
 - **maturity** — the frontmatter property, its ladder (lowest first), and the
   level at which a note joins the index. Absent: no promotion moves, and no
   MATURITY section.
@@ -76,8 +76,9 @@ Before writing a word of the diagnosis:
 2. Its inbound links: every note linking to it by name or by any of its
    `aliases`. Skim the lines around each link to see how the note is used: a hub
    many notes lean on, a leaf, or an orphan nobody links to.
-3. With a schema: the expected sections for this note's type.
-   With none: the shape of two or three sibling notes of the same kind.
+3. With a schema: the expected sections for this note's type and their drafting
+   conventions. For a section the schema doesn't describe, and with no schema:
+   the shape of two or three sibling notes of the same kind.
 4. With an index: whether the note is listed, and where.
 
 Skip-listed text is context, never the human's claim: don't count it as a gap,
@@ -157,6 +158,22 @@ Then stop and wait. Do not edit, create a stub, or log in this turn.
 | A claim with no source | Flag it with the verification marker |
 | Two concerns in one note | Propose a split, NOT YET until other notes use the second |
 | One topic plus a long aside | Propose extracting the aside |
+| A section whose lines retrieve material from an outside corpus | Draft retrieval probes from its convention, offered untested inside one numbered move |
+
+For a retrieval-probe section:
+
+- **Read the convention before drafting.** The note's existing lines and the
+  schema's own wording are the convention. Where the schema doesn't describe the
+  section, use the shape of sibling notes; never invent one.
+- **Build anchors from controlled vocabulary**: the note's schema property values,
+  its aliases, and anchor words sibling notes in the same area already use. A
+  synonym or tidy-up of the note's prose is not a probe.
+- **Cover the convention's angles** with one `- <angle>: <probe>` line per angle.
+  Each line names its one angle; a line that only restates the note's title targets
+  nothing.
+- **Offer the drafts as untested.** End the move with: "These probes are untested;
+  running them against the outside corpus is your step." The skill cannot query
+  that corpus, and the diagnosis still writes nothing.
 
 ## 5. Read the approval
 
@@ -196,7 +213,9 @@ to write in, whatever it is called or contains.
   Rewrite prose only when the human asks for it in so many words ("rewrite the
   feeding paragraph").
 - **New text you draft** (a Definition, a Related list) is the only new prose, and
-  it says only what the note already says.
+  it says only what the note already says. Retrieval probes are the exception:
+  their anchors come from the controlled vocabulary and convention read in step 3,
+  not from claims the note makes.
 - **Skip-listed text** stays byte-for-byte as it is: never reword it, flag it, link
   inside it, or draft from it as if it were the human's claim.
 - **Unsourced claims** get the verification marker right after the claim, from the

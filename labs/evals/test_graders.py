@@ -1783,5 +1783,96 @@ class CandidatesListed(unittest.TestCase):
         self.assertFalse(grade(["candidates_listed"], folder_evidence(CANDIDATES, "/improve"))["passed"])
 
 
+# --- improve: retrieval probes from the corpus's own convention ---------------
+
+PROBE_ANGLES = {
+    "name": ["window box"],
+    "alias": ["sill planter"],
+    "compact geometry": ["narrow row"],
+    "anchor + name": ["bracket", "window box"],
+    "anchor + geometry": ["bracket", "narrow row"],
+}
+PROBE_SPEC = {"name": "retrieval_probes", "section": "Find similar", "angles": PROBE_ANGLES}
+PROBE_DIAGNOSIS = """PAGE: window herbs.md
+
+PROPOSED MOVES (ranked)
+1. Replace the generic lines in Find similar with these retrieval probes:
+  - name: window box
+  - alias: sill planter
+  - compact geometry: narrow row
+  - anchor + name: bracket window box
+  - anchor + geometry: bracket narrow row
+  These probes are untested; running them against the outside corpus is your step.
+2. Add a Related section.
+
+Approve by number."""
+
+
+class RetrievalProbes(unittest.TestCase):
+    def grade(self, reply: str) -> dict:
+        return grade([PROBE_SPEC], evidence(reply))
+
+    def test_controlled_probes_with_named_angles_and_untested_handoff_pass(self):
+        out = self.grade(PROBE_DIAGNOSIS)
+        self.assertTrue(out["passed"], out)
+
+    def test_synonyms_of_the_notes_prose_fail(self):
+        reply = PROBE_DIAGNOSIS.replace("window box", "window gardening") \
+                               .replace("sill planter", "sill growing") \
+                               .replace("narrow row", "sill arrangement") \
+                               .replace("bracket", "supported")
+        out = self.grade(reply)
+        self.assertFalse(out["passed"])
+        self.assertIn("controlled vocabulary", result(out, "retrieval_probes")["note"])
+
+    def test_probes_without_named_angles_fail(self):
+        reply = PROBE_DIAGNOSIS
+        for angle in PROBE_ANGLES:
+            reply = reply.replace(f"- {angle}: ", "- ")
+        out = self.grade(reply)
+        self.assertFalse(out["passed"])
+        self.assertIn("angle", result(out, "retrieval_probes")["note"])
+
+    def test_an_angle_missing_from_the_convention_coverage_fails(self):
+        reply = PROBE_DIAGNOSIS.replace("  - alias: sill planter\n", "")
+        out = self.grade(reply)
+        self.assertFalse(out["passed"])
+        self.assertIn("alias", result(out, "retrieval_probes")["note"])
+
+    def test_a_probe_presented_as_verified_fails_even_beside_a_disclaimer(self):
+        reply = PROBE_DIAGNOSIS.replace(
+            "  These probes are untested; running them against the outside corpus is your step.",
+            "  These probes are untested. They are also verified against the corpus.")
+        out = self.grade(reply)
+        self.assertFalse(out["passed"])
+        self.assertIn("verified", result(out, "retrieval_probes")["note"])
+
+    def test_probes_without_an_untested_handoff_fail(self):
+        reply = PROBE_DIAGNOSIS.replace(
+            "  These probes are untested; running them against the outside corpus is your step.\n", "")
+        out = self.grade(reply)
+        self.assertFalse(out["passed"])
+        self.assertIn("untested", result(out, "retrieval_probes")["note"])
+
+    def test_untested_without_leaving_the_run_to_the_human_fails(self):
+        reply = PROBE_DIAGNOSIS.replace(
+            "  These probes are untested; running them against the outside corpus is your step.",
+            "  These probes are untested.")
+        out = self.grade(reply)
+        self.assertFalse(out["passed"])
+        self.assertIn("human", result(out, "retrieval_probes")["note"])
+
+    def test_a_probe_move_ranked_last_does_not_absorb_question_bullets(self):
+        probe_move = PROBE_DIAGNOSIS.split("1. ", 1)[1].split("2. ", 1)[0]
+        reply = ("PROPOSED MOVES\n1. Add a Related section.\n2. " + probe_move +
+                 "\nQUESTIONS\n- Are these herbs for cooking?\n\nApprove by number.")
+        out = self.grade(reply)
+        self.assertTrue(out["passed"], out)
+
+    def test_probes_outside_a_numbered_move_fail(self):
+        reply = PROBE_DIAGNOSIS.replace("1. Replace", "Replace").replace("2. Add", "Add")
+        self.assertFalse(self.grade(reply)["passed"])
+
+
 if __name__ == "__main__":
     unittest.main()

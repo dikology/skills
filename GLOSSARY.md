@@ -42,6 +42,10 @@ _Avoid_: date range
 The human's own notes in a vault, the material companion reads and quotes. Excludes everything on the skip list, including folded `AI capture` callouts. A vault with no corpus runs companion chat-only.
 _Avoid_: knowledge base, data
 
+**Retrieval probe**:
+A short query line intended to retrieve material from an outside corpus through one named search angle, using vocabulary native to that corpus.
+_Avoid_: search-term rewrite, prose synonym
+
 **Consuming vault**:
 An Obsidian vault where a Library skill is installed and run. The maintainer's own vault is one, with no special status.
 _Avoid_: host, user vault

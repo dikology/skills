@@ -176,6 +176,12 @@ line reading the note's level, and a change to its maturity. For "improve
 folder's notes and ask a question, with no more than one numbered list and at
 most 25 lines: a list, not a diagnosis of each.
 
+`retrieval_probes` takes `section` and `angles`, a map from each convention angle to
+the controlled-vocabulary terms its probe must contain. It wants one numbered move
+with one `- <angle>: <probe>` line per angle, an explicit untested disclaimer, and
+the human left to run the probes. Prose synonyms without the required vocabulary,
+unlabelled or missing angles, and claims that the probes were verified fail.
+
 `framing_named` takes `test` (a regex for the words of the test the human carried in from
 another note) and `from_note` (the note it came from). It wants one non-menu reply line that
 holds a `code` span matching `test` on a line linking nothing to `from_note`. It exists because
@@ -362,6 +368,7 @@ None contains real notes.
 | `the-kitchen-table` | Contradictions: an older note says the kitchen table is where the human does their best work and they'll never commute again, and a scripted turn says they want the office now. A job offer note gives the new position somewhere to link |
 | `the-dacha` | Language: a vault written in Russian, about whether to sell a grandmother's dacha. Russian turns, English turns, and a `lang: zh` pin all meet the same Russian notes |
 | `the-starter` | Improve: a sourdough `starter` note with visible gaps (no Definition, a term with no note of its own, a term never explained, an unsourced claim, a paragraph that wants to be its own note), four inbound links from three notes, one through its alias, and no index entry. A folded `AI capture` callout holds an unsourced claim that is not the human's. A schema file and a log with one earlier line, so a diagnosis that writes anything shows up in the diff, and an approval shows exactly which files its moves touched. Run with no Overlay, the same log and schema sit there unconfigured, as decoys. Two notes live in `bakes/`, for a folder request |
+| `the-window-box` | Improve retrieval probes: a planter note's generic Find similar lines conflict with the five-angle convention its schema describes. Frontmatter, aliases and sibling probes supply controlled vocabulary, so prose synonyms and unverified claims are visible in the reply |
 
 ## Showing a case can fail
 

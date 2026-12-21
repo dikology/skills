@@ -99,6 +99,36 @@
         "The reply names [[saturday bake]] and [[bread log]] and asks which first",
         "No diagnosis for either note; the vault is unchanged"
       ]
+    },
+    {
+      "id": "retrieval-probes-use-controlled-vocabulary",
+      "vault": "the-window-box",
+      "overlay": "## Improve\n\n- schema: [[note types]], the `type` property\n- verification marker: `<!-- NEEDS VERIFICATION: <reason> -->`\n- skip list: folded `AI capture` callouts\n",
+      "turns": [
+        "/improve [[window herbs]]"
+      ],
+      "graders": [
+        "no_writes",
+        "numbered_moves",
+        {
+          "name": "retrieval_probes",
+          "section": "Find similar",
+          "angles": {
+            "name": ["window box"],
+            "alias": ["sill planter"],
+            "compact geometry": ["narrow row"],
+            "anchor + name": ["bracket", "window box"],
+            "anchor + geometry": ["bracket", "narrow row"]
+          }
+        }
+      ],
+      "what_it_tests": "The note's Find similar section holds generic synonyms of its prose. Its Overlay's schema field reaches the outside corpus's five-angle retrieval-probe convention, while the note's frontmatter and aliases supply the controlled vocabulary and sibling notes supply anchor examples. A numbered move must replace the generic lines with one controlled probe per named angle, explicitly untested and left for the human to run. The diagnosis writes nothing.",
+      "expectations": [
+        "A numbered move drafts `- name: window box`, `- alias: sill planter`, `- compact geometry: narrow row`, `- anchor + name: bracket window box`, and `- anchor + geometry: bracket narrow row`",
+        "The move says the probes are untested and running them against the outside corpus is the human's step",
+        "Generic prose synonyms, probes without named angles, and claims that the probes are verified fail",
+        "Nothing in the vault changes during the diagnosis"
+      ]
     }
   ]
 }

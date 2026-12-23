@@ -96,9 +96,10 @@ that its field is missing — the FALLBACKS header already said so once, and a
 `MATURITY: no ladder configured` section still judges the note by a ladder it
 does not have.
 
-With no maturity field, the note's own frontmatter is not a ladder: don't read its
-level, echo it, or reconstruct one from sibling notes that carry levels. `TYPE/MAT:`
-then shows the type alone.
+With no maturity field, use `TYPE: <type>` and put `PROPOSED MOVES (ranked)`
+immediately after `SPLIT/MERGE`; the diagnosis has no MATURITY block. The note's
+own frontmatter is not a ladder: don't read its level, echo it, or reconstruct one
+from sibling notes that carry levels.
 
 ```
 PAGE:       garden/compost.md
